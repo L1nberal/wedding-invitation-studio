@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { TEMPLATES, getDefaultDesign, getTemplateBySlug, searchTemplates } from "../templates";
+
+describe("templates", () => {
+  it("has at least 12 templates", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("has unique ids and slugs", () => {
+    const ids = new Set(TEMPLATES.map((t) => t.id));
+    const slugs = new Set(TEMPLATES.map((t) => t.slug));
+    expect(ids.size).toBe(TEMPLATES.length);
+    expect(slugs.size).toBe(TEMPLATES.length);
+  });
+
+  it("covers all 7 categories", () => {
+    const categories = new Set(TEMPLATES.map((t) => t.category));
+    expect(categories.size).toBe(7);
+  });
+
+  it("every template has realistic default content", () => {
+    for (const t of TEMPLATES) {
+      expect(t.defaultContent.groomName.length).toBeGreaterThan(1);
+      expect(t.defaultContent.brideName.length).toBeGreaterThan(1);
+      expect(t.defaultContent.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(t.defaultContent.ceremonyLocation.length).toBeGreaterThan(1);
+    }
+  });
+
+  it("looks up a template by slug", () => {
+    const t = getTemplateBySlug("do-truyen-thong");
+    expect(t?.name).toBe("Đỏ Truyền Thống");
+    expect(t?.category).toBe("Traditional Vietnamese");
+    expect(getTemplateBySlug("khong-ton-tai")).toBeUndefined();
+  });
+
+  it("derives a default design from the template palette", () => {
+    const t = getTemplateBySlug("vang-kim-sang-trong");
+    expect(t).toBeDefined();
+    if (!t) return;
+    const design = getDefaultDesign(t);
+    expect(design.background).toBe(t.colors.background);
+    expect(design.themeColor).toBe(t.colors.accent);
+    expect(design.fontFamily).toBe("serif");
+  });
+
+  it("searches templates by name", () => {
+    const results = searchTemplates("lavender");
+    expect(results.length).toBeGreaterThanOrEqual(1);
+    expect(results.every((t) => t.name.toLowerCase().includes("lavender") || t.description.toLowerCase().includes("lavender"))).toBe(true);
+    expect(searchTemplates("zzz-khong-co")).toHaveLength(0);
+  });
+});
