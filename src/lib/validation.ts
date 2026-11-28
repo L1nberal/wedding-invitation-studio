@@ -40,6 +40,11 @@ export const designSchema = z.object({
       "damask",
       "gold-band",
       "script-accent",
+      "baby-breath",
+      "clouds",
+      "barcode",
+      "sakura",
+      "line-art",
     ]),
   ),
 });

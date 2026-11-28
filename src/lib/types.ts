@@ -15,7 +15,10 @@ export type TemplateLayout =
   | "arch"
   | "minimal"
   | "watercolor"
-  | "traditional";
+  | "traditional"
+  | "arch-window"
+  | "illustrated-sky"
+  | "boarding-pass";
 
 export type Decoration =
   | "flourish"
@@ -33,7 +36,12 @@ export type Decoration =
   | "lace"
   | "damask"
   | "gold-band"
-  | "script-accent";
+  | "script-accent"
+  | "baby-breath"
+  | "clouds"
+  | "barcode"
+  | "sakura"
+  | "line-art";
 
 /** Subtle background pattern rendered behind the invitation content. */
 export type TemplatePattern = "none" | "dots" | "petals" | "stripes" | "damask" | "lace";

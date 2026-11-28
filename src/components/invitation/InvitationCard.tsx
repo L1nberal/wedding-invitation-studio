@@ -131,14 +131,25 @@ export function InvitationCard({ template, content, design, className, id }: Inv
   const showDamask = decorations.includes("damask");
   const showGoldBand = decorations.includes("gold-band");
   const showScript = decorations.includes("script-accent") && template.scriptLine;
+  const showBabyBreath = decorations.includes("baby-breath");
+  const showClouds = decorations.includes("clouds");
+  const showBarcode = decorations.includes("barcode");
+  const showSakura = decorations.includes("sakura");
+  const showLineArt = decorations.includes("line-art");
   const isArch = layout === "arch" || decorations.includes("arch");
+  const isArchWindow = layout === "arch-window";
+  const isSky = layout === "illustrated-sky";
+  const isBoardingPass = layout === "boarding-pass";
   const isModern = layout === "modern";
   const isLuxury = layout === "luxury";
   const isTraditional = layout === "traditional";
 
   const initials = `${(content.groomName.trim()[0] ?? "?").toUpperCase()}${(content.brideName.trim()[0] ?? "?").toUpperCase()}`;
   const patternBg = patternBackground(showDamask ? "damask" : pattern, colors.accent);
-  const frameRadius = isArch ? "rounded-t-[10rem]" : "rounded-[2rem]";
+  const frameRadius = isArch || isArchWindow ? "rounded-t-[10rem]" : isBoardingPass ? "rounded-xl" : "rounded-[2rem]";
+  const skyBackground = isSky
+    ? "linear-gradient(180deg, #6FA8DC 0%, #9CC8EC 34%, #C4E2F7 62%, #EAF6FD 78%, #9CCB8A 78.5%, #7FB069 100%)"
+    : undefined;
 
   return (
     <div
@@ -149,8 +160,65 @@ export function InvitationCard({ template, content, design, className, id }: Inv
         frameRadius,
         className,
       )}
-      style={{ backgroundColor: effectiveBg, color: textColor }}
+      style={{ backgroundColor: effectiveBg, backgroundImage: skyBackground, color: textColor }}
     >
+      {/* Illustrated sky: soft white clouds drifting across the blue */}
+      {isSky && showClouds && (
+        <>
+          <div className="pointer-events-none absolute left-4 top-10 h-8 w-24 rounded-full bg-white/80 blur-[3px]" aria-hidden />
+          <div className="pointer-events-none absolute right-6 top-24 h-10 w-28 rounded-full bg-white/70 blur-[3px]" aria-hidden />
+          <div className="pointer-events-none absolute left-10 top-40 h-6 w-16 rounded-full bg-white/60 blur-[2px]" aria-hidden />
+          <div className="pointer-events-none absolute right-2 top-4 h-6 w-20 rounded-full bg-white/80 blur-[3px]" aria-hidden />
+        </>
+      )}
+
+      {/* Baby's breath: tiny white blossom clusters in the corners */}
+      {showBabyBreath && !isArchWindow && (
+        <>
+          <div
+            className="pointer-events-none absolute left-3 top-3 z-10 h-14 w-14 opacity-90"
+            style={{ backgroundImage: "radial-gradient(circle, #FFFFFF 1.6px, transparent 2.2px), radial-gradient(circle, #F5EFE0 1.3px, transparent 1.9px)", backgroundSize: "12px 12px, 16px 16px", backgroundPosition: "0 0, 6px 8px" }}
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute right-3 top-3 z-10 h-14 w-14 opacity-90"
+            style={{ backgroundImage: "radial-gradient(circle, #FFFFFF 1.6px, transparent 2.2px), radial-gradient(circle, #F5EFE0 1.3px, transparent 1.9px)", backgroundSize: "12px 12px, 16px 16px", backgroundPosition: "0 0, 6px 8px" }}
+            aria-hidden
+          />
+        </>
+      )}
+
+      {/* Sakura: pink blossom clusters top-right and bottom-left */}
+      {showSakura && (
+        <>
+          <div className="pointer-events-none absolute -right-1 -top-1 z-10 select-none text-center leading-none" aria-hidden>
+            <span className="block rotate-[15deg] text-4xl" style={{ color: "#EFB3C8" }}>❀</span>
+            <span className="-mt-1 mr-5 block rotate-[-10deg] text-2xl" style={{ color: "#F2A0B5" }}>✿</span>
+            <span className="-mt-1 mr-1 block rotate-[8deg] text-xl opacity-80" style={{ color: "#D98AA5" }}>❁</span>
+          </div>
+          <div className="pointer-events-none absolute -bottom-1 -left-1 z-10 select-none text-center leading-none" aria-hidden>
+            <span className="block rotate-[-15deg] text-4xl" style={{ color: "#EFB3C8" }}>❀</span>
+            <span className="-mt-1 ml-5 block rotate-[10deg] text-2xl" style={{ color: "#F2A0B5" }}>✿</span>
+          </div>
+          <div className="pointer-events-none absolute right-8 top-1/3 z-10 select-none text-lg opacity-60" style={{ color: "#EFB3C8" }} aria-hidden>❀</div>
+          <div className="pointer-events-none absolute left-6 top-2/3 z-10 select-none text-base opacity-50" style={{ color: "#F2A0B5" }} aria-hidden>❀</div>
+        </>
+      )}
+
+      {/* Line-art flowers: thin gold hand-drawn stems along the left edge */}
+      {showLineArt && (
+        <svg viewBox="0 0 60 260" className="pointer-events-none absolute left-2 top-[22%] z-10 h-[52%] w-12" fill="none" stroke={colors.accent} strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
+          <path d="M30 250 C28 190 32 130 30 70 C29 50 30 30 30 12" />
+          <path d="M30 90 C18 80 10 66 12 54 C22 58 28 72 30 90" />
+          <path d="M30 150 C42 140 50 126 48 114 C38 118 32 132 30 150" />
+          <path d="M30 210 C20 200 14 188 16 178 C24 182 28 194 30 210" />
+          <circle cx="30" cy="10" r="7" />
+          <circle cx="30" cy="10" r="2.5" />
+          <circle cx="12" cy="52" r="5" />
+          <circle cx="48" cy="112" r="5" />
+          <circle cx="16" cy="176" r="5" />
+        </svg>
+      )}
       {/* Subtle background pattern */}
       {patternBg && (
         <div
@@ -278,7 +346,36 @@ export function InvitationCard({ template, content, design, className, id }: Inv
       )}
 
       <div className={cn("relative z-20 flex flex-1 flex-col justify-between gap-2 px-8 py-10 sm:px-11 sm:py-12", showRibbon && "pt-12", ALIGN[design.alignment])}>
+        {/* Boarding-pass header strip */}
+        {isBoardingPass && (
+          <div className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-white" style={{ backgroundColor: colors.primary }} aria-hidden>
+            <span>✈ Boarding Pass</span>
+            <span>Wedly Air</span>
+          </div>
+        )}
         <div className={cn("flex w-full flex-col gap-1.5", ALIGN[design.alignment])}>
+          {/* Arch window: rounded-top cutout filled with baby's breath */}
+          {isArchWindow && (
+            <div className="relative mx-auto h-24 w-32 overflow-hidden rounded-t-full border-2 shadow-inner" style={{ borderColor: colors.accent, backgroundColor: hexToRgba(colors.accent, 0.12) }} aria-hidden>
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle, #FFFFFF 2px, transparent 2.6px), radial-gradient(circle, #FFF8E6 1.6px, transparent 2.2px), radial-gradient(circle, #D6BD91 1.2px, transparent 1.8px)",
+                  backgroundSize: "14px 14px, 18px 18px, 22px 22px",
+                  backgroundPosition: "0 0, 7px 9px, 3px 4px",
+                }}
+              />
+              <div className="absolute inset-x-0 bottom-2 flex justify-center">
+                <span className="font-display text-lg leading-none" style={{ color: colors.primary }}>❀</span>
+              </div>
+            </div>
+          )}
+          {isArchWindow && (
+            <div className="relative mx-auto -mt-3 flex h-8 w-8 rotate-12 items-center justify-center rounded-full shadow-md" style={{ backgroundColor: colors.accent, color: effectiveBg }} aria-hidden>
+              <span className="font-display text-sm leading-none">❦</span>
+            </div>
+          )}
           {showSongHy && (
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 shadow-sm" style={{ borderColor: colors.accent, backgroundColor: hexToRgba(colors.accent, 0.15) }}>
               <span className="font-display text-4xl font-bold leading-none" style={{ color: colors.accent }} aria-label="Song Hỷ">囍</span>
@@ -334,6 +431,38 @@ export function InvitationCard({ template, content, design, className, id }: Inv
             </h2>
           </div>
 
+          {/* Illustrated sky: couple on the grass with their cat, seen from behind */}
+          {isSky && (
+            <svg viewBox="0 0 300 72" className="mx-auto -my-1 h-16 w-full max-w-[260px]" aria-hidden="true">
+              <path d="M0 52 Q75 34 150 50 Q225 62 300 48 L300 72 L0 72 Z" fill="#7FB069" />
+              <path d="M0 60 Q100 48 200 58 Q260 63 300 58 L300 72 L0 72 Z" fill="#5E9153" />
+              <circle cx="118" cy="30" r="9" fill="#3A2E2A" />
+              <path d="M104 52 Q104 38 118 38 Q132 38 132 52 L132 56 L104 56 Z" fill="#F5F1E8" />
+              <circle cx="152" cy="28" r="9" fill="#4A3226" />
+              <path d="M138 52 Q138 36 152 36 Q166 36 166 52 L166 56 L138 56 Z" fill="#FDF6EC" />
+              <path d="M146 20 Q152 12 158 20" fill="none" stroke="#FDF6EC" strokeWidth="2" strokeLinecap="round" />
+              <ellipse cx="196" cy="52" rx="12" ry="7" fill="#E8913A" />
+              <circle cx="206" cy="44" r="6" fill="#E8913A" />
+              <path d="M202 39 L204 34 L206 39 M206 39 L208 34 L210 39" fill="#E8913A" />
+              <path d="M184 52 Q176 46 178 40" fill="none" stroke="#E8913A" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="60" cy="58" r="2" fill="#F2C9C4" />
+              <circle cx="238" cy="60" r="2" fill="#F2C9C4" />
+              <circle cx="88" cy="62" r="1.6" fill="#FFFFFF" />
+            </svg>
+          )}
+
+          {/* Boarding-pass flight path: dotted route with a plane */}
+          {isBoardingPass && (
+            <div className="flex w-full items-center gap-1" aria-hidden>
+              <span className="text-sm" style={{ color: colors.accent }}>♥</span>
+              <svg viewBox="0 0 200 20" className="h-5 flex-1" fill="none" stroke={colors.accent} strokeWidth="1.4" strokeDasharray="2 5" strokeLinecap="round">
+                <path d="M4 16 Q100 2 178 12" />
+              </svg>
+              <span className="text-lg leading-none" style={{ color: colors.primary }}>✈</span>
+              <span className="text-sm" style={{ color: colors.accent }}>♥</span>
+            </div>
+          )}
+
           {/* Wax seal with initials */}
           {showWaxSeal && (
             <div className="mx-auto flex h-11 w-11 -rotate-6 items-center justify-center rounded-full shadow-md" style={{ backgroundColor: colors.primary, color: effectiveBg, boxShadow: `0 0 0 4px ${hexToRgba(colors.primary, 0.25)}` }} aria-hidden>
@@ -375,6 +504,17 @@ export function InvitationCard({ template, content, design, className, id }: Inv
             </div>
           )}
           {content.notes && <p className="mt-1 font-display italic opacity-90">{content.notes}</p>}
+          {/* Boarding-pass stub: perforation + barcode */}
+          {isBoardingPass && showBarcode && (
+            <div className="mt-1 w-full" aria-hidden>
+              <div className="border-t border-dashed" style={{ borderColor: colors.accent }} />
+              <div
+                className="mx-auto mt-2 h-8 w-40"
+                style={{ backgroundImage: "repeating-linear-gradient(90deg, #2E3A30 0 2px, transparent 2px 4px, #2E3A30 4px 7px, transparent 7px 9px, #2E3A30 9px 10px, transparent 10px 14px)" }}
+              />
+              <p className="mt-1 text-center text-[10px] tracking-[0.3em]" style={{ color: mutedColor }}>WHITE PALACE • 21.06.2026 • 17:00</p>
+            </div>
+          )}
           <p className="mt-1 text-[10px] uppercase tracking-[0.35em] opacity-50">Wedly</p>
         </div>
       </div>

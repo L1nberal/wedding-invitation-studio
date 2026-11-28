@@ -47,6 +47,11 @@ const ALL_DECORATIONS: Array<{ value: Decoration; label: string }> = [
   { value: "damask", label: "Gấm damask" },
   { value: "gold-band", label: "Dải vàng kim" },
   { value: "script-accent", label: "Dòng chữ script" },
+  { value: "baby-breath", label: "Hoa baby trắng" },
+  { value: "clouds", label: "Mây trời" },
+  { value: "barcode", label: "Mã vạch vé" },
+  { value: "sakura", label: "Hoa anh đào" },
+  { value: "line-art", label: "Hoa vẽ tay" },
 ];
 
 interface EditorProps {

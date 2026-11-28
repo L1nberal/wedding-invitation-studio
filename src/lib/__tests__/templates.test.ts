@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { TEMPLATES, getDefaultDesign, getTemplateBySlug, searchTemplates } from "../templates";
 
 describe("templates", () => {
-  it("has at least 12 templates", () => {
-    expect(TEMPLATES.length).toBeGreaterThanOrEqual(12);
+  it("has at least 18 templates", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(18);
+    expect(TEMPLATES.length).toBe(18);
   });
 
   it("has unique ids and slugs", () => {
@@ -64,5 +65,26 @@ describe("templates", () => {
     expect(results.length).toBeGreaterThanOrEqual(1);
     expect(results.every((t) => t.name.toLowerCase().includes("lavender") || t.description.toLowerCase().includes("lavender"))).toBe(true);
     expect(searchTemplates("zzz-khong-co")).toHaveLength(0);
+  });
+
+  it("includes the 6 reference templates for Nhat Linh & Thuy Anh", () => {
+    for (const slug of [
+      "cua-vom-hoa-baby",
+      "bau-troi-hanh-phuc",
+      "do-ruou-vang",
+      "ve-bay-hanh-phuc",
+      "hoa-anh-dao",
+      "vom-hoa-ve-tay",
+    ]) {
+      const t = getTemplateBySlug(slug);
+      expect(t).toBeDefined();
+      expect(t?.defaultContent.groomName).toBe("Nhật Linh");
+      expect(t?.defaultContent.brideName).toBe("Thúy Anh");
+      expect(t?.defaultContent.date).toBe("2026-06-21");
+      expect(t?.defaultContent.time).toBe("17:00");
+      expect(t?.defaultContent.ceremonyLocation).toBe("White Palace");
+    }
+    expect(searchTemplates("anh đào")).toHaveLength(1);
+    expect(searchTemplates("boarding")).toHaveLength(1);
   });
 });
