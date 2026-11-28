@@ -34,7 +34,7 @@ export const TEMPLATES: Template[] = [
     name: "Hồng Trắng Tối Giản",
     category: "Minimalist",
     description:
-      "Tối giản, tinh tế với khoảng trắng rộng và đường viền mảnh — sang mà không cầu kỳ.",
+      "Tối giản mà sang: khung ba lớp mảnh, dải vàng kim trên dưới, nền chấm bi mờ và dòng chữ script thanh thoát — sang mà không cầu kỳ.",
     colors: {
       primary: "#40362F",
       secondary: "#8A7B6C",
@@ -43,7 +43,10 @@ export const TEMPLATES: Template[] = [
       text: "#40362F",
     },
     layout: "minimal",
-    decorations: ["frame"],
+    decorations: ["frame", "script-accent", "gold-band", "filigree"],
+    pattern: "dots",
+    frameStyle: "triple",
+    scriptLine: "Trăm năm hạnh phúc",
     defaultContent: content(
       "Minh Quân",
       "Thu Hà",
@@ -64,7 +67,7 @@ export const TEMPLATES: Template[] = [
     name: "Hoa Hồng Phai",
     category: "Floral",
     description:
-      "Họa tiết hoa hồng phai dịu dàng ở bốn góc, chữ serif cổ điển, lãng mạn và nữ tính.",
+      "Vườn hồng phai ôm trọn thiệp: bó hoa góc lớn, cánh hoa rơi, viền ren mềm và con dấu sáp hình trái tim — lãng mạn và nữ tính.",
     colors: {
       primary: "#A65D57",
       secondary: "#C98A84",
@@ -73,7 +76,10 @@ export const TEMPLATES: Template[] = [
       text: "#4A322E",
     },
     layout: "floral",
-    decorations: ["flourish", "leaves"],
+    decorations: ["flourish", "leaves", "corner-bouquet", "wax-seal", "filigree", "lace"],
+    pattern: "petals",
+    frameStyle: "lace",
+    scriptLine: "Save the Date",
     defaultContent: content(
       "Quốc Anh",
       "Thanh Thảo",
@@ -94,7 +100,7 @@ export const TEMPLATES: Template[] = [
     name: "Vàng Kim Sang Trọng",
     category: "Luxury",
     description:
-      "Khung vàng kim, chữ monogram và nền ngà voi — đẳng cấp cho tiệc cưới sang trọng.",
+      "Đẳng cấp hoàng gia: khung vàng ba lớp, họa tiết gấm damask, monogram hai vòng tròn và dải vàng kim — cho tiệc cưới sang trọng.",
     colors: {
       primary: "#8A6D2B",
       secondary: "#B8860B",
@@ -103,7 +109,10 @@ export const TEMPLATES: Template[] = [
       text: "#3A2E1A",
     },
     layout: "luxury",
-    decorations: ["frame", "monogram"],
+    decorations: ["frame", "monogram", "damask", "filigree", "gold-band"],
+    pattern: "damask",
+    frameStyle: "gold",
+    scriptLine: "The Wedding of",
     defaultContent: content(
       "Bảo Long",
       "Khánh Linh",
@@ -124,7 +133,7 @@ export const TEMPLATES: Template[] = [
     name: "Đỏ Truyền Thống",
     category: "Traditional Vietnamese",
     description:
-      "Đỏ son và vàng kim với chữ Song Hỷ — đậm nét lễ cưới truyền thống Việt Nam.",
+      "Đỏ son và vàng kim: chữ Song Hỷ trong huy hiệu vàng, khung đôi đỏ — vàng, nền gấm hoa và dải ruy băng trang trọng của lễ cưới Việt.",
     colors: {
       primary: "#F5D67B",
       secondary: "#E8B84B",
@@ -133,7 +142,10 @@ export const TEMPLATES: Template[] = [
       text: "#FDF3D8",
     },
     layout: "traditional",
-    decorations: ["song-hy", "frame"],
+    decorations: ["song-hy", "frame", "damask", "ribbon", "gold-band", "filigree"],
+    pattern: "damask",
+    frameStyle: "gold",
+    scriptLine: "Trăm Năm Hạnh Phúc",
     defaultContent: content(
       "Đức Huy",
       "Phương Anh",
@@ -154,7 +166,7 @@ export const TEMPLATES: Template[] = [
     name: "Xanh Sage Hiện Đại",
     category: "Modern",
     description:
-      "Bố cục hiện đại, chữ sans mạnh mẽ, gam xanh sage mát mắt — trẻ trung và thanh lịch.",
+      "Hiện đại, thanh lịch: dải màu sage ở đầu thiệp, họa tiết sọc mảnh, lá eucalyptus và khung vòm nhẹ — trẻ trung mà vẫn tinh tế.",
     colors: {
       primary: "#4A5D4E",
       secondary: "#7A8F7D",
@@ -163,7 +175,10 @@ export const TEMPLATES: Template[] = [
       text: "#2E3A30",
     },
     layout: "modern",
-    decorations: ["leaves"],
+    decorations: ["leaves", "script-accent", "ribbon", "arch"],
+    pattern: "stripes",
+    frameStyle: "single",
+    scriptLine: "Together Forever",
     defaultContent: content(
       "Tuấn Kiệt",
       "Minh Châu",
@@ -184,7 +199,7 @@ export const TEMPLATES: Template[] = [
     name: "Tím Lãng Mạn",
     category: "Romantic",
     description:
-      "Sắc tím lavender mơ màng, trái tim nhỏ và chữ nghiêng mềm mại như một bản tình ca.",
+      "Sắc tím lavender mơ màng: khung vòm đôi, viền ren, bó hoa góc, trái tim nhỏ và con dấu sáp tím — như một bản tình ca.",
     colors: {
       primary: "#6B5B95",
       secondary: "#9B8AC4",
@@ -193,7 +208,10 @@ export const TEMPLATES: Template[] = [
       text: "#3D3355",
     },
     layout: "arch",
-    decorations: ["hearts", "arch"],
+    decorations: ["hearts", "arch", "lace", "corner-bouquet", "wax-seal", "filigree"],
+    pattern: "petals",
+    frameStyle: "lace",
+    scriptLine: "Our Love Story",
     defaultContent: content(
       "Hoàng Nam",
       "Diễm My",
@@ -214,7 +232,7 @@ export const TEMPLATES: Template[] = [
     name: "Màu Nước Mộng Mơ",
     category: "Watercolor",
     description:
-      "Vệt màu nước pastel loang nhẹ như tranh vẽ tay — nghệ thuật và bay bổng.",
+      "Tranh màu nước loang tay: vệt pastel xanh — hồng, cánh hoa rơi, khung viền mảnh và dòng chữ script bay bổng — nghệ thuật và mơ màng.",
     colors: {
       primary: "#5B7A8C",
       secondary: "#8FAFBF",
@@ -223,7 +241,10 @@ export const TEMPLATES: Template[] = [
       text: "#33424C",
     },
     layout: "watercolor",
-    decorations: ["watercolor-wash", "flourish"],
+    decorations: ["watercolor-wash", "flourish", "script-accent", "corner-bouquet"],
+    pattern: "petals",
+    frameStyle: "single",
+    scriptLine: "Save the Date",
     defaultContent: content(
       "Gia Bảo",
       "Ngọc Trâm",
@@ -244,7 +265,7 @@ export const TEMPLATES: Template[] = [
     name: "Kem Nâu Ấm Áp",
     category: "Minimalist",
     description:
-      "Gam kem — nâu ấm áp như tách cà phê sáng, đường nét gọn gàng, dễ đọc, dễ thương.",
+      "Gam kem — nâu ấm như tách cà phê sáng: khung đôi, monogram tròn, dải ruy băng và họa tiết chấm bi mờ — gọn gàng, dễ đọc, dễ thương.",
     colors: {
       primary: "#6B4F3A",
       secondary: "#A98A6F",
@@ -253,7 +274,10 @@ export const TEMPLATES: Template[] = [
       text: "#40362F",
     },
     layout: "classic",
-    decorations: ["frame"],
+    decorations: ["frame", "monogram", "ribbon", "script-accent", "gold-band"],
+    pattern: "dots",
+    frameStyle: "double",
+    scriptLine: "Warmly Welcome",
     defaultContent: content(
       "Văn Tài",
       "Hồng Nhung",
@@ -274,7 +298,7 @@ export const TEMPLATES: Template[] = [
     name: "Hoa Lavender",
     category: "Floral",
     description:
-      "Cánh đồng lavender tím nhạt ôm trọn khung thiệp — dịu dàng, thơm ngát và đầy chất thơ.",
+      "Cánh đồng lavender ôm trọn khung thiệp: bó hoa góc tím, viền ren, trái tim nhỏ và vệt màu nước nhạt — dịu dàng và đầy chất thơ.",
     colors: {
       primary: "#7A6AA8",
       secondary: "#A89CC9",
@@ -283,7 +307,10 @@ export const TEMPLATES: Template[] = [
       text: "#453A5E",
     },
     layout: "floral",
-    decorations: ["flourish", "leaves", "hearts"],
+    decorations: ["flourish", "leaves", "hearts", "corner-bouquet", "lace", "watercolor-wash"],
+    pattern: "petals",
+    frameStyle: "lace",
+    scriptLine: "Lavender Dreams",
     defaultContent: content(
       "Công Vinh",
       "Lan Anh",
@@ -304,7 +331,7 @@ export const TEMPLATES: Template[] = [
     name: "Đen Trắng Quý Phái",
     category: "Luxury",
     description:
-      "Đen — trắng tương phản mạnh, chữ vàng kim điểm xuyết — hiện đại mà vẫn quý phái.",
+      "Đen — trắng tương phản mạnh: khung vàng ba lớp trên nền đen, gấm damask tối, monogram vàng kim và góc filigree — hiện đại mà quý phái.",
     colors: {
       primary: "#D6BD91",
       secondary: "#B8A88A",
@@ -313,7 +340,10 @@ export const TEMPLATES: Template[] = [
       text: "#F5EFE6",
     },
     layout: "luxury",
-    decorations: ["frame", "monogram"],
+    decorations: ["frame", "monogram", "damask", "filigree", "gold-band"],
+    pattern: "damask",
+    frameStyle: "gold",
+    scriptLine: "Black Tie Affair",
     defaultContent: content(
       "Minh Đức",
       "Thảo Nguyên",
@@ -334,7 +364,7 @@ export const TEMPLATES: Template[] = [
     name: "Hồng Phấn Ngọt Ngào",
     category: "Romantic",
     description:
-      "Hồng phấn ngọt ngào với khung vòm mềm mại — như một lời tỏ tình được viết ra.",
+      "Hồng phấn ngọt ngào: khung vòm đôi, viền ren, bó hoa góc, dải ruy băng hồng và con dấu sáp — như một lời tỏ tình được viết ra.",
     colors: {
       primary: "#B4656A",
       secondary: "#D89A9E",
@@ -343,7 +373,10 @@ export const TEMPLATES: Template[] = [
       text: "#5C3436",
     },
     layout: "arch",
-    decorations: ["hearts", "arch", "flourish"],
+    decorations: ["hearts", "arch", "flourish", "lace", "wax-seal", "ribbon"],
+    pattern: "petals",
+    frameStyle: "lace",
+    scriptLine: "Forever & Always",
     defaultContent: content(
       "Anh Khoa",
       "Quỳnh Chi",
@@ -364,7 +397,7 @@ export const TEMPLATES: Template[] = [
     name: "Áo Dài Xưa",
     category: "Traditional Vietnamese",
     description:
-      "Họa tiết gấm hoa, sắc đỏ — vàng truyền thống, chữ Song Hỷ trang trọng cho lễ cưới Việt.",
+      "Họa tiết gấm hoa, sắc đỏ — vàng truyền thống: Song Hỷ trong huy hiệu vàng, khung đôi, nền damask và dải ruy băng cho lễ cưới Việt.",
     colors: {
       primary: "#C9A227",
       secondary: "#D9B45B",
@@ -373,7 +406,10 @@ export const TEMPLATES: Template[] = [
       text: "#FBEFD2",
     },
     layout: "traditional",
-    decorations: ["song-hy", "frame", "flourish"],
+    decorations: ["song-hy", "frame", "flourish", "damask", "ribbon", "filigree"],
+    pattern: "damask",
+    frameStyle: "gold",
+    scriptLine: "Lễ Vu Quy",
     defaultContent: content(
       "Hữu Phước",
       "Kim Ngân",

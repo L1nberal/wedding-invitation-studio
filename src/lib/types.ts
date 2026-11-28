@@ -25,7 +25,21 @@ export type Decoration =
   | "leaves"
   | "song-hy"
   | "arch"
-  | "watercolor-wash";
+  | "watercolor-wash"
+  | "wax-seal"
+  | "ribbon"
+  | "corner-bouquet"
+  | "filigree"
+  | "lace"
+  | "damask"
+  | "gold-band"
+  | "script-accent";
+
+/** Subtle background pattern rendered behind the invitation content. */
+export type TemplatePattern = "none" | "dots" | "petals" | "stripes" | "damask" | "lace";
+
+/** How ornate the card frame is. */
+export type FrameStyle = "single" | "double" | "triple" | "gold" | "lace";
 
 export type FontSize = "sm" | "md" | "lg";
 export type TextAlignment = "left" | "center" | "right";
@@ -72,6 +86,11 @@ export interface Template {
   decorations: Decoration[];
   defaultContent: InvitationContent;
   popular: boolean;
+  /** Optional ornate extras; the shared renderer supplies layout defaults. */
+  pattern?: TemplatePattern;
+  frameStyle?: FrameStyle;
+  /** Elegant script line shown above "Thiệp mời cưới", e.g. "Save the Date". */
+  scriptLine?: string;
 }
 
 export interface InvitationDraft {

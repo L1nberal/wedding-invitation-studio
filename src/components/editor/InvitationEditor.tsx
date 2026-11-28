@@ -33,12 +33,20 @@ import { cn } from "@/lib/utils";
 const ALL_DECORATIONS: Array<{ value: Decoration; label: string }> = [
   { value: "frame", label: "Khung viền" },
   { value: "flourish", label: "Hoa góc" },
+  { value: "corner-bouquet", label: "Bó hoa góc" },
   { value: "monogram", label: "Chữ monogram" },
+  { value: "song-hy", label: "Chữ Song Hỷ" },
   { value: "hearts", label: "Trái tim" },
   { value: "leaves", label: "Lá trang trí" },
-  { value: "song-hy", label: "Chữ Song Hỷ" },
   { value: "arch", label: "Khung vòm" },
   { value: "watercolor-wash", label: "Vệt màu nước" },
+  { value: "wax-seal", label: "Con dấu sáp" },
+  { value: "ribbon", label: "Ruy băng" },
+  { value: "filigree", label: "Hoa văn filigree" },
+  { value: "lace", label: "Viền ren" },
+  { value: "damask", label: "Gấm damask" },
+  { value: "gold-band", label: "Dải vàng kim" },
+  { value: "script-accent", label: "Dòng chữ script" },
 ];
 
 interface EditorProps {

@@ -51,7 +51,7 @@ export default async function TemplateDetailPage({
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-md rounded-[2.5rem] bg-gradient-to-b from-[#F1EAD9] to-[#FAF7F0] p-4 shadow-inner sm:p-5">
           <InvitationCard
             template={template}
             content={template.defaultContent}
@@ -67,6 +67,38 @@ export default async function TemplateDetailPage({
             {template.name}
           </h1>
           <p className="mt-3 leading-relaxed text-[#6B5B4E]">{template.description}</p>
+
+          <div className="mt-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8A7B6C]">Bảng màu</p>
+            <div className="mt-2 flex items-center gap-2">
+              {[
+                { label: "Chủ đạo", value: template.colors.primary },
+                { label: "Phụ", value: template.colors.secondary },
+                { label: "Điểm nhấn", value: template.colors.accent },
+                { label: "Nền", value: template.colors.background },
+              ].map((c) => (
+                <span key={c.label} title={`${c.label}: ${c.value}`} className="flex items-center gap-1.5 rounded-full border border-[#EDE4D3] bg-white py-1 pl-1 pr-2.5 text-xs text-[#40362F]">
+                  <span className="h-5 w-5 rounded-full border border-black/10" style={{ backgroundColor: c.value }} />
+                  {c.label}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8A7B6C]">Họa tiết</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {template.decorations.map((d) => (
+                <span key={d} className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">❦ {d}</span>
+              ))}
+              {template.pattern && template.pattern !== "none" && (
+                <span className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">✦ nền {template.pattern}</span>
+              )}
+              {template.frameStyle && (
+                <span className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">▣ khung {template.frameStyle}</span>
+              )}
+            </div>
+          </div>
 
           <ul className="mt-6 space-y-2 text-sm text-[#40362F]">
             <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7A8F7D]" aria-hidden /> Xem trước trực tiếp khi chỉnh sửa</li>

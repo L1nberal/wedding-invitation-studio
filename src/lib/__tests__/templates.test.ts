@@ -44,6 +44,21 @@ describe("templates", () => {
     expect(design.fontFamily).toBe("serif");
   });
 
+  it("every template has a distinct ornate design (pattern, frame, script, decorations)", () => {
+    const signatures = new Set<string>();
+    for (const t of TEMPLATES) {
+      expect(t.decorations.length).toBeGreaterThanOrEqual(4);
+      expect(t.pattern).toBeDefined();
+      expect(t.frameStyle).toBeDefined();
+      expect(t.scriptLine).toBeTruthy();
+      signatures.add(
+        `${t.layout}|${t.pattern}|${t.frameStyle}|${t.scriptLine}|${[...t.decorations].sort().join(",")}`,
+      );
+    }
+    // No two templates share the exact same ornate signature.
+    expect(signatures.size).toBe(TEMPLATES.length);
+  });
+
   it("searches templates by name", () => {
     const results = searchTemplates("lavender");
     expect(results.length).toBeGreaterThanOrEqual(1);
