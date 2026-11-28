@@ -1,7 +1,27 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { AuthButton, type AuthUserInfo } from "@/components/AuthButton";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import { getCurrentUser } from "@/lib/supabase/server";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const configured = isSupabaseConfigured();
+  const supabaseUser = await getCurrentUser();
+  const user: AuthUserInfo | null = supabaseUser
+    ? {
+        name:
+          (supabaseUser.user_metadata?.full_name as string | undefined) ??
+          (supabaseUser.user_metadata?.name as string | undefined) ??
+          supabaseUser.email?.split("@")[0] ??
+          "Bạn",
+        email: supabaseUser.email ?? "",
+        avatarUrl:
+          (supabaseUser.user_metadata?.avatar_url as string | undefined) ??
+          (supabaseUser.user_metadata?.picture as string | undefined) ??
+          null,
+      }
+    : null;
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#EDE4D3] bg-[#FAF7F0]/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
@@ -27,6 +47,7 @@ export function SiteHeader() {
           >
             Tạo thiệp cưới ngay
           </Link>
+          <AuthButton user={user} configured={configured} />
         </nav>
       </div>
     </header>

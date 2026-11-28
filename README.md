@@ -9,10 +9,11 @@ Ngôn ngữ mặc định: **tiếng Việt (vi-VN)**. Kiến trúc đã chuẩn
 ## Tính năng MVP
 
 - **Trang chủ** — hero “Tạo thiệp cưới đẹp theo phong cách của riêng bạn”, mẫu nổi bật, cách hoạt động 4 bước, tính năng, FAQ.
-- **Thư viện mẫu** (`/mau-thiep-cuoi`) — 12 mẫu thiệp độc đáo thuộc 7 phong cách (Tối giản, Hoa lá, Sang trọng, Truyền thống Việt, Hiện đại, Lãng mạn, Màu nước), tìm kiếm, lọc theo phong cách, sắp xếp, trang chi tiết từng mẫu.
+- **Thư viện mẫu** (`/mau-thiep-cuoi`) — 18 mẫu thiệp độc đáo thuộc 7 phong cách (Tối giản, Hoa lá, Sang trọng, Truyền thống Việt, Hiện đại, Lãng mạn, Màu nước), tìm kiếm, lọc theo phong cách, sắp xếp, trang chi tiết từng mẫu.
 - **Trình chỉnh sửa** (`/tao-thiep-cuoi`) — xem trước trực tiếp, sửa tên cô dâu chú rể, ngày giờ, địa điểm, gia đình, tải ảnh cưới, đổi màu chủ đạo / nền / phông chữ / cỡ chữ / căn lề / họa tiết, hoàn tác & làm lại, đặt lại mẫu, tự động lưu nháp (localStorage), xem trước chế độ máy tính / điện thoại, giao diện mobile dạng tab.
 - **Xuất & chia sẻ** — xuất thiệp PNG chất lượng cao (html-to-image), xuất bản thiệp với link công khai, sao chép link, mã QR.
 - **Thiệp công khai** (`/thiep-cuoi/[slug]`) — xem không cần đăng nhập, đếm ngược tới ngày cưới, link Google Maps tới địa điểm.
+- **Đăng nhập Google** (`/dang-nhap`) — tùy chọn qua Supabase Auth, khách vẫn dùng được toàn bộ app không cần tài khoản; xem mục “Đăng nhập Google” để cấu hình.
 - **SEO** — metadata riêng từng trang, canonical, Open Graph, JSON-LD (WebSite + Event), sitemap, robots.txt.
 - **Quảng cáo (AdSense)** — xem mục “Google AdSense” bên dưới. Không hiển thị quảng cáo giả.
 
@@ -63,6 +64,36 @@ trình duyệt; thiệp đã xuất bản lưu trong bộ nhớ tạm của serv
    (local) và vào Environment Variables trên Vercel (production).
 3. Khi đã cấu hình, API sẽ lưu/đọc thiệp từ Supabase thay vì bộ nhớ tạm.
 
+## Đăng nhập Google (Supabase Auth, tùy chọn)
+
+Đăng nhập **không bắt buộc** — khách vẫn xem mẫu, dùng trình chỉnh sửa, xuất PNG
+và chia sẻ thiệp công khai mà không cần tài khoản. Khi đã đăng nhập, header hiển
+thị tên + avatar và nút “Đăng xuất”; trang `/dang-nhap` cũng có nút Google.
+
+Code đã xong (`src/lib/supabase/client.ts`, `server.ts`, `middleware.ts`,
+`src/middleware.ts`, `src/app/auth/callback/route.ts`, header `AuthButton`).
+**Riêng phần cấu hình sau phải tự làm trong Supabase + Google Cloud — code không
+tự bật được:**
+
+1. **Google Cloud Console** → APIs & Services → Credentials → Create Credentials →
+   OAuth client ID → loại **Web application** → Authorized redirect URI:
+   `https://bsjrmypgsmrgngbniekp.supabase.co/auth/v1/callback`
+   (lấy Client ID và Client Secret).
+2. **Supabase Dashboard** → Authentication → Sign-in Providers → **Google** →
+   bật lên, dán Client ID + Client Secret vừa tạo.
+3. **Supabase Dashboard** → Authentication → URL Configuration → Site URL =
+   URL Vercel của bạn (ví dụ `https://wedly.vercel.app`), và thêm Redirect URLs:
+   `http://localhost:3000/**` và `https://wedly.vercel.app/**`.
+
+**Nếu chưa làm các bước trên:** nút “Đăng nhập với Google” vẫn hiện nhưng ở trạng
+thái “chưa được cấu hình”, bấm vào không làm gì hỏng cả; nếu đăng nhập dở dang,
+callback sẽ đưa về `/dang-nhap?error=oauth` kèm lời giải thích. Khi Supabase
+chưa có biến môi trường, app vẫn chạy bình thường cho khách.
+
+Lưu ý: bản nháp hiện vẫn lưu trong localStorage của trình duyệt (kể cả khi đã
+đăng nhập); việc gắn bản nháp theo tài khoản là bước tiếp theo, chưa làm trong
+lần này.
+
 ## Google AdSense
 
 Wedly đã sẵn sàng tích hợp AdSense — **không hiển thị quảng cáo giả**:
@@ -99,7 +130,7 @@ Wedly đã sẵn sàng tích hợp AdSense — **không hiển thị quảng cá
 ## Chưa triển khai (ngoài phạm vi MVP)
 
 - Thanh toán / gói Premium, quản lý khách mời & RSVP.
-- Đăng nhập / Supabase Auth (MVP cho phép tạo thiệp không cần tài khoản; RLS hiện cho phép anon insert thiệp công khai — siết lại khi bật Auth).
+- Gắn bản nháp theo tài khoản đã đăng nhập (hiện bản nháp lưu localStorage).
 - Thiệp song ngữ Việt — Anh, blog (`/blog` đã chuẩn bị route trong kế hoạch SEO).
 - E2E Playwright (hiện có unit test Vitest cho slug, validation, template, countdown).
 
@@ -114,7 +145,7 @@ src/
     invitation/         # InvitationCard — renderer dùng chung cho mọi mẫu
     ui.tsx              # Button, Input, Select, Field… (phong cách shadcn/ui)
   lib/
-    templates.ts        # 12 mẫu thiệp + dữ liệu mẫu tiếng Việt
+    templates.ts        # 18 mẫu thiệp + dữ liệu mẫu tiếng Việt
     types.ts validation.ts utils.ts constants.ts
     drafts.ts           # localStorage drafts
     supabase.ts publicStore.ts serverInvitations.ts
