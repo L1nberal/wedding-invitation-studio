@@ -13,7 +13,7 @@ Ngôn ngữ mặc định: **tiếng Việt (vi-VN)**. Kiến trúc đã chuẩn
 - **Trình chỉnh sửa** (`/tao-thiep-cuoi`) — xem trước trực tiếp, sửa tên cô dâu chú rể, ngày giờ, địa điểm, gia đình, tải ảnh cưới, đổi màu chủ đạo / nền / phông chữ / cỡ chữ / căn lề / họa tiết, hoàn tác & làm lại, đặt lại mẫu, tự động lưu nháp (localStorage), xem trước chế độ máy tính / điện thoại, giao diện mobile dạng tab.
 - **Xuất & chia sẻ** — xuất thiệp PNG chất lượng cao (html-to-image), xuất bản thiệp với link công khai, sao chép link, mã QR.
 - **Thiệp công khai** (`/thiep-cuoi/[slug]`) — xem không cần đăng nhập, đếm ngược tới ngày cưới, link Google Maps tới địa điểm.
-- **Đăng nhập Google** (`/dang-nhap`) — tùy chọn qua Supabase Auth, khách vẫn dùng được toàn bộ app không cần tài khoản; xem mục “Đăng nhập Google” để cấu hình.
+- **Đăng nhập Google** (`/dang-nhap`) — tùy chọn qua Supabase Auth, khách vẫn dùng được toàn bộ app không cần tài khoản; thiệp xuất bản khi đã đăng nhập được lưu theo tài khoản và xem/xóa tại “Thiệp của tôi” (`/thiep-cua-toi`); xem mục “Đăng nhập Google” để cấu hình.
 - **SEO** — metadata riêng từng trang, canonical, Open Graph, JSON-LD (WebSite + Event), sitemap, robots.txt.
 - **Quảng cáo (AdSense)** — xem mục “Google AdSense” bên dưới. Không hiển thị quảng cáo giả.
 
@@ -57,9 +57,16 @@ trình duyệt; thiệp đã xuất bản lưu trong bộ nhớ tạm của serv
 
 ## Supabase
 
-1. Tạo project tại [supabase.com](https://supabase.com), chạy file migration:
-   `supabase/migrations/001_invitations.sql` trong SQL Editor (tạo bảng `templates`,
-   `invitations`, RLS: đọc công khai cho thiệp `is_public`, anon được insert).
+1. Tạo project tại [supabase.com](https://supabase.com), chạy các file migration
+   theo thứ tự trong SQL Editor:
+   `supabase/migrations/001_invitations.sql` (tạo bảng `templates`, `invitations`,
+   RLS: đọc công khai cho thiệp `is_public`, anon được insert), rồi
+   `supabase/migrations/002_invitations_user_id.sql` (thêm cột `user_id` cho bảng
+   `invitations`, RLS: chủ thiệp được đọc/sửa/xóa thiệp của mình, insert cho
+   khách với `user_id` NULL hoặc cho user đã đăng nhập với `user_id` của họ).
+   **Chạy cả hai file** — nếu chỉ chạy 001, thiệp xuất bản sẽ không gắn vào tài khoản.
+   (Nếu chưa chạy 002, việc xuất bản vẫn hoạt động — API sẽ lưu thiệp dạng
+   khách — nhưng “Thiệp của tôi” sẽ trống cho tới khi chạy 002.)
 2. Điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` vào `.env.local`
    (local) và vào Environment Variables trên Vercel (production).
 3. Khi đã cấu hình, API sẽ lưu/đọc thiệp từ Supabase thay vì bộ nhớ tạm.
@@ -67,11 +74,38 @@ trình duyệt; thiệp đã xuất bản lưu trong bộ nhớ tạm của serv
 ## Đăng nhập Google (Supabase Auth, tùy chọn)
 
 Đăng nhập **không bắt buộc** — khách vẫn xem mẫu, dùng trình chỉnh sửa, xuất PNG
-và chia sẻ thiệp công khai mà không cần tài khoản. Khi đã đăng nhập, header hiển
-thị tên + avatar và nút “Đăng xuất”; trang `/dang-nhap` cũng có nút Google.
+và chia sẻ thiệp công khai mà không cần tài khoản. **Nút “Đăng nhập” ở header
+chỉ dẫn tới trang đăng nhập riêng `/dang-nhap`** — người dùng đọc trang đó rồi
+mới bấm “Đăng nhập với Google”. Khi đã đăng nhập, header hiển thị tên + avatar
+và nút “Đăng xuất”, cùng link “Thiệp của tôi” (`/thiep-cua-toi`).
+
+**Đăng nhập để làm gì? Để lưu thiệp.** Thiệp xuất bản trong khi đang đăng nhập
+được lưu vào Supabase với `user_id` của tài khoản đó (migration 002, API
+`POST /api/invitations` dùng Supabase client đã xác thực qua cookie) và hiện
+trong “Thiệp của tôi”, nơi chủ thiệp xem lại link công khai và xóa thiệp của
+mình (`DELETE /api/invitations/[slug]`). Khách chưa đăng nhập vẫn xuất bản
+được, thiệp đó lưu với `user_id` NULL và ai có link cũng xem được. Bản nháp
+trong trình chỉnh sửa vẫn lưu localStorage; chỉ thiệp đã xuất bản mới gắn
+theo tài khoản.
+
+**Cách luồng đăng nhập hoạt động (và đã sửa gì):**
+- `signInWithGoogle` chuyển về cùng origin đang dùng (`window.location.origin`),
+  không dùng `NEXT_PUBLIC_SITE_URL` cứng — trước đây chạy local sẽ bị chuyển
+  sang `wedly.vercel.app`, mất PKCE code verifier và cookie session nên về
+  tới site vẫn chưa đăng nhập.
+- `/auth/callback` tạo response redirect trước rồi mới đổi `code` lấy session,
+  để cookie session được ghi đúng lên response trả về; sau đó revalidate layout
+  để header render lại trạng thái đã đăng nhập.
+- Nếu Google chưa được bật trong Supabase, trang đăng nhập kiểm tra trước qua
+  endpoint `/auth/v1/settings` và hiện lỗi rõ ràng bằng tiếng Việt thay vì
+  để Supabase trả về JSON 400 “Unsupported provider: provider is not enabled”.
+  Callback cũng map lỗi đó sang `?error=provider_not_enabled`.
 
 Code đã xong (`src/lib/supabase/client.ts`, `server.ts`, `middleware.ts`,
-`src/middleware.ts`, `src/app/auth/callback/route.ts`, header `AuthButton`).
+`src/middleware.ts`, `src/app/auth/callback/route.ts`, header `AuthButton`,
+trang `/dang-nhap`, `/thiep-cua-toi`).
+**Riêng phần cấu hình sau phải tự làm trong Supabase + Google Cloud — code không
+tự bật được:**
 **Riêng phần cấu hình sau phải tự làm trong Supabase + Google Cloud — code không
 tự bật được:**
 
@@ -85,14 +119,11 @@ tự bật được:**
    URL Vercel của bạn (ví dụ `https://wedly.vercel.app`), và thêm Redirect URLs:
    `http://localhost:3000/**` và `https://wedly.vercel.app/**`.
 
-**Nếu chưa làm các bước trên:** nút “Đăng nhập với Google” vẫn hiện nhưng ở trạng
-thái “chưa được cấu hình”, bấm vào không làm gì hỏng cả; nếu đăng nhập dở dang,
-callback sẽ đưa về `/dang-nhap?error=oauth` kèm lời giải thích. Khi Supabase
-chưa có biến môi trường, app vẫn chạy bình thường cho khách.
-
-Lưu ý: bản nháp hiện vẫn lưu trong localStorage của trình duyệt (kể cả khi đã
-đăng nhập); việc gắn bản nháp theo tài khoản là bước tiếp theo, chưa làm trong
-lần này.
+**Nếu chưa làm các bước trên:** trang `/dang-nhap` sẽ báo rõ “Google chưa được
+bật trong Supabase” và nút Google bị vô hiệu hóa (thay vì chuyển tới trang JSON
+400 của Supabase); nếu đăng nhập dở dang, callback sẽ đưa về
+`/dang-nhap?error=provider_not_enabled` hoặc `?error=oauth` kèm lời giải thích.
+Khi Supabase chưa có biến môi trường, app vẫn chạy bình thường cho khách.
 
 ## Google AdSense
 
@@ -120,6 +151,9 @@ Wedly đã sẵn sàng tích hợp AdSense — **không hiển thị quảng cá
 ## Lưu ý về persistence (MVP)
 
 - **Bản nháp:** lưu trong `localStorage` của trình duyệt (`wedly:drafts`), tối đa 20 bản, tự động lưu sau mỗi lần sửa ~800ms.
+- **Thiệp đã xuất bản khi đã đăng nhập:** lưu vào Supabase với `user_id` của
+  tài khoản (migration 002), xem/xóa tại `/thiep-cua-toi`. Khách chưa đăng nhập
+  xuất bản với `user_id` NULL.
 - **Thiệp đã xuất bản khi chưa có Supabase:** lưu trong file JSON ở thư mục tạm của server
   (`os.tmpdir()/wedly/public-invitations.json`, xem `src/lib/publicStore.ts`) để route API và
   trang công khai dùng chung dữ liệu trong cùng một server instance. Trên Vercel/serverless,
@@ -130,7 +164,6 @@ Wedly đã sẵn sàng tích hợp AdSense — **không hiển thị quảng cá
 ## Chưa triển khai (ngoài phạm vi MVP)
 
 - Thanh toán / gói Premium, quản lý khách mời & RSVP.
-- Gắn bản nháp theo tài khoản đã đăng nhập (hiện bản nháp lưu localStorage).
 - Thiệp song ngữ Việt — Anh, blog (`/blog` đã chuẩn bị route trong kế hoạch SEO).
 - E2E Playwright (hiện có unit test Vitest cho slug, validation, template, countdown).
 

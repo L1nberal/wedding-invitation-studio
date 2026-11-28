@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
+import { createClient as createServerClient } from "@/lib/supabase/server";
 import { getPublicInvitation } from "@/lib/publicStore";
 
 export async function GET(
@@ -9,12 +10,23 @@ export async function GET(
   const { slug } = await params;
   const supabase = getSupabase();
   if (supabase) {
-    const { data, error } = await supabase
+    // Owners may also read their own non-public invitations; everyone
+    // else only sees public ones.
+    let ownerId: string | null = null;
+    const serverSupabase = await createServerClient();
+    if (serverSupabase) {
+      const {
+        data: { user },
+      } = await serverSupabase.auth.getUser();
+      ownerId = user?.id ?? null;
+    }
+    const query = supabase
       .from("invitations")
-      .select("slug, template_slug, content, design, created_at")
-      .eq("slug", slug)
-      .eq("is_public", true)
-      .maybeSingle();
+      .select("slug, template_slug, content, design, created_at, user_id")
+      .eq("slug", slug);
+    const { data, error } = ownerId
+      ? await query.or(`is_public.eq.true,user_id.eq.${ownerId}`).maybeSingle()
+      : await query.eq("is_public", true).maybeSingle();
     if (error || !data) {
       return NextResponse.json({ error: "Không tìm thấy thiệp." }, { status: 404 });
     }
@@ -31,4 +43,38 @@ export async function GET(
     return NextResponse.json({ error: "Không tìm thấy thiệp." }, { status: 404 });
   }
   return NextResponse.json(inv);
+}
+
+/**
+ * DELETE /api/invitations/[slug] — the owner deletes their own
+ * invitation. Requires login; 404 when the slug does not exist or
+ * does not belong to the logged-in user (so ownership cannot be probed).
+ */
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  const supabase = await createServerClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Chưa cấu hình Supabase." }, { status: 503 });
+  }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Bạn cần đăng nhập." }, { status: 401 });
+  }
+  const { error, count } = await supabase
+    .from("invitations")
+    .delete({ count: "exact" })
+    .eq("slug", slug)
+    .eq("user_id", user.id);
+  if (error) {
+    return NextResponse.json({ error: "Không thể xóa thiệp." }, { status: 500 });
+  }
+  if (!count) {
+    return NextResponse.json({ error: "Không tìm thấy thiệp." }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
 }

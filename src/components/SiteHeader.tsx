@@ -41,6 +41,11 @@ export async function SiteHeader() {
           <Link href="/#faq" className="hidden rounded-full px-3 py-2 hover:bg-[#F1EAD9] sm:inline">
             Câu hỏi thường gặp
           </Link>
+          {user && (
+            <Link href="/thiep-cua-toi" className="hidden rounded-full px-3 py-2 hover:bg-[#F1EAD9] sm:inline">
+              Thiệp của tôi
+            </Link>
+          )}
           <Link
             href="/tao-thiep-cuoi"
             className="ml-2 rounded-full bg-[#40362F] px-4 py-2 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"

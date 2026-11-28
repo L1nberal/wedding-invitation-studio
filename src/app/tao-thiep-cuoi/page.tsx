@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InvitationEditor } from "@/components/editor/InvitationEditor";
 import { TEMPLATES, getTemplateBySlug } from "@/lib/templates";
+import { getCurrentUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Tạo thiệp cưới | Wedly",
@@ -17,6 +18,7 @@ export default async function CreateInvitationPage({
 }) {
   const { template: templateSlug } = await searchParams;
   const template = (templateSlug ? getTemplateBySlug(templateSlug) : undefined) ?? TEMPLATES[0];
+  const user = await getCurrentUser();
 
   return (
     <div>
@@ -28,7 +30,7 @@ export default async function CreateInvitationPage({
           </Link>
         </p>
       )}
-      <InvitationEditor template={template} />
+      <InvitationEditor template={template} isLoggedIn={user !== null} />
     </div>
   );
 }

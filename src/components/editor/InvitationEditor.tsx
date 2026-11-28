@@ -57,11 +57,13 @@ const ALL_DECORATIONS: Array<{ value: Decoration; label: string }> = [
 interface EditorProps {
   template: Template;
   initialDraft?: InvitationDraft;
+  /** True when the user is logged in — published invitations are then saved to their account. */
+  isLoggedIn?: boolean;
 }
 
 type Tab = "edit" | "preview";
 
-export function InvitationEditor({ template, initialDraft }: EditorProps) {
+export function InvitationEditor({ template, initialDraft, isLoggedIn = false }: EditorProps) {
   const [draft, setDraft] = useState<InvitationDraft>(() => {
     if (initialDraft) return initialDraft;
     return {
@@ -617,6 +619,17 @@ export function InvitationEditor({ template, initialDraft }: EditorProps) {
 
       <p className="mt-6 text-center text-xs text-[#8A7B6C]">
         Bản nháp được lưu tự động trên trình duyệt này. Ấn “Xuất bản &amp; chia sẻ” để tạo link công khai cho thiệp.
+        {isLoggedIn ? (
+          <> Thiệp xuất bản sẽ được lưu vào tài khoản của bạn — xem lại tại “Thiệp của tôi”.</>
+        ) : (
+          <>
+            {" "}
+            <a href="/dang-nhap" className="font-medium text-[#40362F] underline underline-offset-2">
+              Đăng nhập
+            </a>{" "}
+            để lưu thiệp vào tài khoản và mở lại trên thiết bị khác.
+          </>
+        )}
       </p>
     </div>
   );

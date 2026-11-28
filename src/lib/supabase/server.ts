@@ -1,13 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { type NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
 /**
  * Server Supabase client (reads/writes auth cookies).
  * Returns null when env vars are not configured — callers treat
  * "not configured" as "logged out", never as an error.
+ *
+ * Pass a `response` when calling from a Route Handler that redirects
+ * (e.g. the OAuth callback): the session cookies set by
+ * `exchangeCodeForSession` are then written onto THAT response.
+ * Without this, cookies set via `cookies()` are not guaranteed to
+ * survive on a separately-constructed `NextResponse.redirect(...)`,
+ * and the user lands back on the site still logged out.
  */
-export async function createClient() {
+export async function createClient(response?: NextResponse) {
   if (!isSupabaseConfigured()) return null;
   const cookieStore = await cookies();
   return createServerClient(
@@ -19,6 +27,12 @@ export async function createClient() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
+          if (response) {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options),
+            );
+            return;
+          }
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options),

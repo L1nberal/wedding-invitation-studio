@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createInvitationSchema } from "@/lib/validation";
 import { generatePublicSlug } from "@/lib/utils";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { createClient as createServerClient } from "@/lib/supabase/server";
 import { hasPublicInvitation, savePublicInvitation } from "@/lib/publicStore";
 import { getTemplateBySlug } from "@/lib/templates";
 import { SITE_URL } from "@/lib/constants";
@@ -30,7 +31,24 @@ export async function POST(req: NextRequest) {
   }
 
   let slug = generatePublicSlug(content.groomName, content.brideName, content.date);
-  const supabase = getSupabase();
+
+  // Who is publishing? The authenticated server client reads the auth
+  // cookies, so RLS sees auth.uid() = this user. Guests get null and
+  // their invitation is stored with user_id NULL (see migration 002).
+  // The old code used only the anon client, so auth.uid() was always
+  // null and no invitation was ever linked to a user.
+  let userId: string | null = null;
+  let authedSupabase: Awaited<ReturnType<typeof createServerClient>> = null;
+  if (isSupabaseConfigured()) {
+    authedSupabase = await createServerClient();
+    if (authedSupabase) {
+      const {
+        data: { user },
+      } = await authedSupabase.auth.getUser();
+      userId = user?.id ?? null;
+    }
+  }
+  const supabase = userId && authedSupabase ? authedSupabase : getSupabase();
 
   if (supabase) {
     // Ensure uniqueness against Supabase.
@@ -43,13 +61,41 @@ export async function POST(req: NextRequest) {
       if (!data) break;
       slug = generatePublicSlug(content.groomName, content.brideName, content.date);
     }
-    const { error } = await supabase.from("invitations").insert({
+    const insertRow = {
       slug,
       template_slug: templateSlug,
       content,
       design,
       is_public: true,
-    });
+      user_id: userId,
+    };
+    let { error } = await supabase.from("invitations").insert(insertRow);
+    if (error) {
+      // Migration 002 (user_id column) not run yet in this Supabase
+      // project: the insert fails with "column user_id does not exist".
+      // Publishing must not break entirely because of that — retry
+      // without user_id (the invitation is then guest-owned) and warn
+      // in the server log so the missing migration is visible.
+      const msg = `${error.code ?? ""} ${error.message ?? ""}`;
+      const missingColumn =
+        error.code === "42703" ||
+        error.code === "PGRST204" ||
+        (msg.includes("user_id") && msg.includes("does not exist"));
+      if (missingColumn) {
+        console.warn(
+          "Wedly: invitations.user_id column missing — run supabase/migrations/002_invitations_user_id.sql. Publishing as guest-owned invitation.",
+        );
+        const retry = await supabase.from("invitations").insert({
+          slug,
+          template_slug: templateSlug,
+          content,
+          design,
+          is_public: true,
+        });
+        error = retry.error;
+        userId = null;
+      }
+    }
     if (error) {
       return NextResponse.json(
         { error: "Không thể lưu thiệp. Vui lòng thử lại sau." },
@@ -71,7 +117,50 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { slug, url: `${SITE_URL}/thiep-cuoi/${slug}`, storedIn: isSupabaseConfigured() ? "supabase" : "memory" },
+    {
+      slug,
+      url: `${SITE_URL}/thiep-cuoi/${slug}`,
+      storedIn: isSupabaseConfigured() ? "supabase" : "memory",
+      savedForUser: userId !== null,
+    },
     { status: 201 },
   );
+}
+
+/**
+ * GET /api/invitations — list the logged-in user's own invitations,
+ * newest first. Requires login (401 when logged out). Guests have no
+ * account to list from; their drafts live in localStorage.
+ */
+export async function GET() {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: "Chưa cấu hình Supabase." }, { status: 503 });
+  }
+  const supabase = await createServerClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Chưa cấu hình Supabase." }, { status: 503 });
+  }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Bạn cần đăng nhập để xem thiệp của mình." }, { status: 401 });
+  }
+  const { data, error } = await supabase
+    .from("invitations")
+    .select("slug, template_slug, content, design, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) {
+    return NextResponse.json({ error: "Không thể tải danh sách thiệp." }, { status: 500 });
+  }
+  return NextResponse.json({
+    invitations: (data ?? []).map((row) => ({
+      slug: row.slug as string,
+      templateSlug: row.template_slug as string,
+      content: row.content,
+      design: row.design,
+      createdAt: row.created_at as string,
+    })),
+  });
 }
