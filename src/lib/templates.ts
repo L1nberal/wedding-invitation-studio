@@ -640,6 +640,24 @@ export function getDefaultDesign(template: Template): DesignSettings {
   };
 }
 
+/**
+ * Palette swatches shown on a template card, deduplicated in order.
+ * Some templates reuse one hex value for two roles (e.g. Đỏ Truyền Thống
+ * uses #F5D67B as both primary and accent) — rendering the raw list with
+ * the colour as the React key produced duplicate keys, so React dropped
+ * or duplicated dots. Dedupe here so every swatch key is unique.
+ */
+export function getPaletteSwatches(template: Template): string[] {
+  return [
+    ...new Set([
+      template.colors.primary,
+      template.colors.secondary,
+      template.colors.accent,
+      template.colors.background,
+    ]),
+  ];
+}
+
 export function getTemplatesByCategory(
   category: string,
 ): Template[] {

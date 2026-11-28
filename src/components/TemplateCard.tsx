@@ -3,7 +3,7 @@ import type { Template } from "@/lib/types";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
 import { Badge } from "@/components/ui";
 import { CATEGORY_LABELS } from "@/lib/constants";
-import { getDefaultDesign } from "@/lib/templates";
+import { getDefaultDesign, getPaletteSwatches } from "@/lib/templates";
 
 export function TemplateCard({ template }: { template: Template }) {
   return (
@@ -37,8 +37,8 @@ export function TemplateCard({ template }: { template: Template }) {
         <p className="mt-1 line-clamp-2 text-sm text-[#6B5B4E]">{template.description}</p>
         <div className="mt-3 flex items-center justify-between">
           <span className="flex items-center gap-1.5" aria-label="Bảng màu mẫu">
-            {[template.colors.primary, template.colors.secondary, template.colors.accent, template.colors.background].map((c) => (
-              <span key={c} className="h-4 w-4 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: c }} />
+            {getPaletteSwatches(template).map((c, i) => (
+              <span key={`${c}-${i}`} className="h-4 w-4 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: c }} />
             ))}
           </span>
           <span className="inline-flex items-center gap-1 text-sm font-medium text-[#8A6D2B] transition-transform duration-300 group-hover:translate-x-1">

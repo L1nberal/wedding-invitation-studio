@@ -88,8 +88,8 @@ export default async function TemplateDetailPage({
           <div className="mt-4">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8A7B6C]">Họa tiết</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {template.decorations.map((d) => (
-                <span key={d} className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">❦ {d}</span>
+              {template.decorations.map((d, i) => (
+                <span key={`${d}-${i}`} className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">❦ {d}</span>
               ))}
               {template.pattern && template.pattern !== "none" && (
                 <span className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">✦ nền {template.pattern}</span>

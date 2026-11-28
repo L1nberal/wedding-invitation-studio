@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEMPLATES, getDefaultDesign, getTemplateBySlug, searchTemplates } from "../templates";
+import { TEMPLATES, getDefaultDesign, getPaletteSwatches, getTemplateBySlug, searchTemplates } from "../templates";
 
 describe("templates", () => {
   it("has at least 18 templates", () => {
@@ -58,6 +58,22 @@ describe("templates", () => {
     }
     // No two templates share the exact same ornate signature.
     expect(signatures.size).toBe(TEMPLATES.length);
+  });
+
+  it("palette swatches are deduplicated so React keys are unique", () => {
+    // Regression: Đỏ Truyền Thống reuses #F5D67B as primary AND accent,
+    // which used to render two <span key="#F5D67B"> dots in TemplateCard.
+    const t = getTemplateBySlug("do-truyen-thong");
+    expect(t).toBeDefined();
+    if (!t) return;
+    const swatches = getPaletteSwatches(t);
+    expect(swatches).toEqual(["#F5D67B", "#E8B84B", "#7F1D1D"]);
+    expect(new Set(swatches).size).toBe(swatches.length);
+    for (const template of TEMPLATES) {
+      const s = getPaletteSwatches(template);
+      expect(new Set(s).size).toBe(s.length);
+      expect(s.length).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it("searches templates by name", () => {
