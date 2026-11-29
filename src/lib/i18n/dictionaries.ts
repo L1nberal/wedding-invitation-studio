@@ -5,7 +5,7 @@ const vi = {
   common: {
     siteTagline: "Tạo thiệp cưới đẹp theo phong cách của riêng bạn",
     siteDescription:
-      "Tạo thiệp cưới đẹp theo phong cách của riêng bạn — thiết kế trực tuyến, chia sẻ bằng link và mã QR, không cần biết thiết kế.",
+      "Tạo thiệp cưới và thiệp mời đám cưới online miễn phí. Mẫu thiệp mời cưới đẹp, thiệp cưới điện tử chia sẻ bằng link và mã QR, không cần biết thiết kế.",
     loading: "Đang tải…",
     switchLanguage: "Chuyển ngôn ngữ",
   },
@@ -70,34 +70,37 @@ const vi = {
     howItWorksSubtitle: "Bốn bước đơn giản để có thiệp cưới của riêng bạn.",
     steps: [
       {
-        title: "1. Chọn mẫu thiệp",
+        title: "Chọn mẫu thiệp",
         text: "Duyệt hơn 25 mẫu thiệp theo phong cách: tối giản, hoa lá, sang trọng, truyền thống Việt…",
       },
       {
-        title: "2. Tùy chỉnh nội dung",
+        title: "Tùy chỉnh nội dung",
         text: "Đổi tên cô dâu chú rể, ngày giờ, địa điểm, tải ảnh cưới và chọn màu sắc, phông chữ.",
       },
       {
-        title: "3. Xuất thiệp PNG",
+        title: "Xuất thiệp PNG",
         text: "Tải thiệp về dưới dạng ảnh PNG chất lượng cao để in hoặc gửi qua Zalo, Messenger.",
       },
       {
-        title: "4. Chia sẻ bằng link & QR",
+        title: "Chia sẻ bằng link & QR",
         text: "Xuất bản thiệp với đường link riêng và mã QR — khách mời mở xem không cần đăng nhập.",
       },
     ],
+    seoHeading: "Thiệp cưới online và thiệp mời đám cưới",
+    seoBody:
+      "Wedly là công cụ làm thiệp cưới điện tử và thiệp mời cưới miễn phí. Bạn chọn mẫu thiệp mời đám cưới, điền tên cô dâu chú rể, ngày giờ và địa điểm, rồi gửi cho khách bằng link hoặc mã QR. Dùng được cho lễ cưới, lễ vu quy, tiệc cưới, và vẫn xuất được ảnh để in.",
     featuresTitle: "Vì sao chọn Wedly?",
     features: [
       {
-        title: "27 mẫu thiệp độc đáo",
+        title: "{count} mẫu thiệp độc đáo",
         text: "Mỗi mẫu có bố cục, họa tiết và bảng màu riêng — không trùng lặp.",
       },
       {
         title: "Hỗ trợ tiếng Việt & Anh",
-        text: "8 phông chữ tuyển chọn hỗ trợ đầy đủ dấu tiếng Việt và giao diện song ngữ Việt — Anh.",
+        text: "{fonts} phông chữ hỗ trợ đầy đủ dấu tiếng Việt, giao diện chuyển Việt — Anh bất cứ lúc nào.",
       },
       {
-        title: "Chia sẻ dễ dàng",
+        title: "Một link, một mã QR",
         text: "Link công khai và mã QR cho thiệp cưới của bạn, xem được trên mọi thiết bị.",
       },
       {
@@ -127,6 +130,18 @@ const vi = {
         q: "Wedly có hỗ trợ tiếng Anh không?",
         a: "Có. Bạn có thể chuyển đổi nhanh giữa tiếng Việt và tiếng Anh ngay trên thanh điều hướng.",
       },
+      {
+        q: "Wedly có làm thiệp mời đám cưới không?",
+        a: "Có. Bạn tạo thiệp mời cưới và thiệp mời đám cưới điện tử: chọn mẫu, điền tên, ngày, địa điểm, rồi gửi link hoặc mã QR cho khách.",
+      },
+      {
+        q: "Thiệp cưới online khác gì thiệp in?",
+        a: "Thiệp cưới điện tử gửi ngay qua Zalo, Messenger hoặc email. Khách mở trên điện thoại, xem bản đồ và đếm ngược. Bạn vẫn xuất PNG để in.",
+      },
+      {
+        q: "Có mẫu thiệp mời cưới miễn phí không?",
+        a: "Có. Mọi mẫu thiệp cưới trên Wedly đều miễn phí, gồm tối giản, hoa lá, sang trọng, truyền thống Việt và bản sắc Việt.",
+      },
     ],
     ctaTitle: "Sẵn sàng tạo thiệp cưới của bạn?",
     ctaSubtitle: "Chọn mẫu, tùy chỉnh và chia sẻ — chỉ mất vài phút.",
@@ -150,7 +165,7 @@ const vi = {
     emptyTitle: "Chưa có mẫu phù hợp",
     emptyBody: "Hãy thử tìm “Hoa”, “Sang trọng” hoặc chọn “Tất cả” để xem toàn bộ mẫu.",
     clearFilters: "Xóa bộ lọc",
-    featuredBadge: "★ Nổi bật",
+    featuredBadge: "Nổi bật",
     paletteAria: "Bảng màu mẫu",
     viewTemplateAria: "Xem mẫu",
     useTemplate: "Dùng mẫu này →",
@@ -164,8 +179,8 @@ const vi = {
     colorAccent: "Điểm nhấn",
     colorBackground: "Nền",
     decorationsHeading: "Họa tiết",
-    patternPrefix: "✦ nền",
-    framePrefix: "▣ khung",
+    patternPrefix: "nền",
+    framePrefix: "khung",
     highlights: [
       "Xem trước trực tiếp khi chỉnh sửa",
       "Tải ảnh cưới của hai bạn lên thiệp",
@@ -492,7 +507,7 @@ const en: Dictionary = {
   common: {
     siteTagline: "Design beautiful wedding invitations in your own style",
     siteDescription:
-      "Design wedding invitations online, preview live, export high-res PNGs, and share via link or QR code — no design experience required.",
+      "Free online wedding invitation maker. Design a wedding invite or digital wedding card from free templates, then share it with a link and QR code.",
     loading: "Loading…",
     switchLanguage: "Switch language",
   },
@@ -557,34 +572,37 @@ const en: Dictionary = {
     howItWorksSubtitle: "Four simple steps to craft your wedding invitation.",
     steps: [
       {
-        title: "1. Choose a template",
+        title: "Choose a template",
         text: "Browse 25+ templates across styles: minimalist, floral, luxury, traditional Vietnamese…",
       },
       {
-        title: "2. Customize details",
+        title: "Customize details",
         text: "Edit couple names, date, venue, upload your wedding photo, and pick colors and fonts.",
       },
       {
-        title: "3. Export as PNG",
+        title: "Export as PNG",
         text: "Download a crisp high-resolution PNG ready for printing or sharing via chat apps.",
       },
       {
-        title: "4. Share via link & QR",
+        title: "Share via link & QR",
         text: "Publish with a dedicated link and QR code — guests can view it without signing in.",
       },
     ],
+    seoHeading: "Wedding invitations, wedding invites, and digital wedding cards",
+    seoBody:
+      "Wedly is a free wedding invitation maker for couples who want a digital wedding invitation or a printable wedding card. Pick a wedding invite template, add your names, date, and venue, then share a link or QR code guests can open on any phone. Use it for the ceremony, the reception, or a save-the-date.",
     featuresTitle: "Why choose Wedly?",
     features: [
       {
-        title: "27 unique templates",
+        title: "{count} unique templates",
         text: "Each design has its own layout, ornaments, and color palette — never cookie-cutter.",
       },
       {
         title: "Vietnamese & English",
-        text: "8 curated fonts with full Vietnamese diacritics and seamless Vietnamese/English switching.",
+        text: "{fonts} fonts with full Vietnamese diacritics. Switch between Vietnamese and English at any time.",
       },
       {
-        title: "Effortless sharing",
+        title: "One link, one QR code",
         text: "A public link and QR code for your invitation, looking great on every device.",
       },
       {
@@ -614,6 +632,18 @@ const en: Dictionary = {
         q: "Does Wedly support both Vietnamese and English?",
         a: "Yes. Use the VI / EN switch in the top navigation bar at any time.",
       },
+      {
+        q: "Can I make a wedding invite and a wedding card here?",
+        a: "Yes. Wedly is an online wedding invitation maker for digital wedding invites and wedding cards. Add your names, date, and venue, then share a link or QR code.",
+      },
+      {
+        q: "What is a digital wedding invitation?",
+        a: "A digital wedding invitation is a page or image guests open on their phone. Wedly gives you a shareable link with a map and countdown, plus a high-resolution PNG you can print.",
+      },
+      {
+        q: "Are the wedding invitation templates free?",
+        a: "Yes. Every wedding invitation template is free, including minimalist, floral, luxury, watercolor, and traditional Vietnamese designs.",
+      },
     ],
     ctaTitle: "Ready to design your wedding invitation?",
     ctaSubtitle: "Pick a template, personalize it, and share — it only takes a few minutes.",
@@ -637,7 +667,7 @@ const en: Dictionary = {
     emptyTitle: "No matching templates",
     emptyBody: "Try searching for “Hoa”, “Luxury”, or pick “All” to browse every template.",
     clearFilters: "Clear filters",
-    featuredBadge: "★ Featured",
+    featuredBadge: "Featured",
     paletteAria: "Template color palette",
     viewTemplateAria: "View template",
     useTemplate: "Use template →",
@@ -651,8 +681,8 @@ const en: Dictionary = {
     colorAccent: "Accent",
     colorBackground: "Background",
     decorationsHeading: "Ornaments",
-    patternPrefix: "✦ pattern",
-    framePrefix: "▣ frame",
+    patternPrefix: "pattern",
+    framePrefix: "frame",
     highlights: [
       "Live preview as you edit",
       "Upload your own couple photo",

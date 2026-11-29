@@ -5,15 +5,19 @@ import { TEMPLATES } from "@/lib/templates";
 import { GalleryClient } from "./GalleryClient";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { locale, t } = await getServerI18n();
+  const path = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
   return {
     title: t.gallery.title,
     description: t.gallery.subtitle,
-    alternates: { canonical: "/mau-thiep-cuoi" },
+    alternates: {
+      canonical: path,
+      languages: { "vi-VN": "/mau-thiep-cuoi", en: "/en/templates", "x-default": "/mau-thiep-cuoi" },
+    },
     openGraph: {
       title: `${t.gallery.title} | Wedly`,
       description: t.gallery.subtitle,
-      url: `${SITE_URL}/mau-thiep-cuoi`,
+      url: `${SITE_URL}${path}`,
     },
   };
 }
@@ -23,15 +27,16 @@ export default async function GalleryPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const [{ q }, { t }] = await Promise.all([searchParams, getServerI18n()]);
+  const [{ q }, { locale, t }] = await Promise.all([searchParams, getServerI18n()]);
   const base = SITE_URL.replace(/\/+$/, "");
+  const path = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold text-[#40362F] sm:text-4xl">
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">
         {t.gallery.title}
       </h1>
-      <p className="mt-2 max-w-2xl text-[#6B5B4E]">{t.gallery.subtitle}</p>
+      <p className="mt-3 max-w-2xl text-ink-2">{t.gallery.subtitle}</p>
       <GalleryClient initialQuery={q ?? ""} />
 
       <script
@@ -42,7 +47,7 @@ export default async function GalleryPage({
             "@type": "CollectionPage",
             name: t.gallery.title,
             description: t.gallery.subtitle,
-            url: `${base}/mau-thiep-cuoi`,
+            url: `${base}${path}`,
             mainEntity: {
               "@type": "ItemList",
               numberOfItems: TEMPLATES.length,

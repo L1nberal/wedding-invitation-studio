@@ -98,9 +98,9 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#EDE4D3] bg-white shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-rule bg-white shadow-[0_12px_32px_-16px_rgba(64,54,47,0.3)]"
         >
-          <div className="flex items-center gap-3 border-b border-[#EDE4D3] px-4 py-3">
+          <div className="flex items-center gap-3 border-b border-rule px-4 py-3">
             <UserAvatar user={user} className="h-10 w-10" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[#40362F]">{user.name}</p>
@@ -112,7 +112,7 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
               href="/thiep-cua-toi"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-[#40362F] hover:bg-[#F1EAD9]"
+              className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm text-ink hover:bg-[#F1EAD9]"
             >
               <FolderHeart className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
               {t.nav.myInvitations}
@@ -121,7 +121,7 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
               type="button"
               role="menuitem"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm text-[#40362F] hover:bg-[#F1EAD9]"
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-[#F1EAD9]"
             >
               <LogOut className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
               {t.nav.signOut}
@@ -171,7 +171,7 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
       href={`/auth/login?next=${encodeURIComponent(next)}`}
       onClick={() => setBusy(true)}
       aria-disabled={busy}
-      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9] aria-disabled:pointer-events-none aria-disabled:opacity-60"
+      className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border border-rule bg-white px-7 py-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne aria-disabled:pointer-events-none aria-disabled:opacity-60"
     >
       <GoogleMark />
       {busy ? t.nav.redirecting : t.nav.signInWithGoogle}

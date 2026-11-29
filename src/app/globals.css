@@ -6,6 +6,15 @@
   --color-rose: #d9a7a0;
   --color-sage: #a8b5a0;
   --color-cocoa: #40362f;
+
+  /* Stationery palette: one paper, one ink scale, one hairline, one accent.
+     Same values the app already used as raw hex, now named. */
+  --color-paper: #faf7f0;
+  --color-ink: #40362f;
+  --color-ink-2: #6b5b4e;
+  --color-ink-3: #8a7b6c;
+  --color-rule: #e5dcc8;
+  --color-accent: #8a6d2b;
 }
 
 /* next/font defines --font-playfair etc. on <body>, not :root, so these must be inlined into the utilities. */

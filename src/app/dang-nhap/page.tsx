@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Heart } from "lucide-react";
 import { AuthButton } from "@/components/AuthButton";
 import { getServerI18n } from "@/lib/i18n/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
@@ -34,12 +33,9 @@ export default async function DangNhapPage({
   const errorMessage = getLoginErrorMessage(params.error, locale);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center sm:px-6">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#40362F] text-[#D6BD91]">
-        <Heart className="h-6 w-6 fill-current" aria-hidden />
-      </span>
-      <h1 className="mt-5 font-display text-3xl font-bold text-[#40362F]">{t.login.title}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-[#6B5B4E]">{t.login.subtitle}</p>
+    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center sm:px-6">
+      <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">{t.login.title}</h1>
+      <p className="mt-4 leading-relaxed text-ink-2">{t.login.subtitle}</p>
 
       {errorMessage && (
         <p className="mt-4 w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-sm text-red-800" role="alert">
@@ -47,14 +43,14 @@ export default async function DangNhapPage({
         </p>
       )}
 
-      <div className="mt-6 flex w-full flex-col items-center">
+      <div className="mt-8 flex w-full flex-col items-center">
         <AuthButton user={null} configured={configured} next={next} mode="oauth" />
-        {!configured && <p className="mt-3 text-sm text-[#8A7B6C]">{t.login.notConfigured}</p>}
+        {!configured && <p className="mt-3 text-sm text-ink-3">{t.login.notConfigured}</p>}
       </div>
 
       {params.error === "provider_not_enabled" && (
-        <div className="mt-6 w-full rounded-2xl border border-[#EDE4D3] bg-white/70 px-5 py-4 text-left text-sm leading-relaxed text-[#6B5B4E]">
-          <p className="font-semibold text-[#40362F]">{t.login.enableGoogleTitle}</p>
+        <div className="mt-10 w-full border-t border-rule pt-6 text-left text-sm leading-relaxed text-ink-2">
+          <p className="font-semibold text-ink">{t.login.enableGoogleTitle}</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>
               {t.login.enableGoogleStep1Prefix}{" "}
@@ -67,14 +63,20 @@ export default async function DangNhapPage({
         </div>
       )}
 
-      <div className="mt-8 w-full rounded-2xl border border-[#EDE4D3] bg-white/70 px-5 py-4 text-left text-sm leading-relaxed text-[#6B5B4E]">
-        <p className="font-semibold text-[#40362F]">{t.login.noAccountTitle}</p>
+      <div className="mt-12 w-full border-t border-rule pt-6 text-left text-sm leading-relaxed text-ink-2">
+        <p className="font-semibold text-ink">{t.login.noAccountTitle}</p>
         <p className="mt-1">{t.login.noAccountBody}</p>
-        <p className="mt-3 flex flex-wrap gap-3">
-          <Link href="/tao-thiep-cuoi" className="font-medium text-[#40362F] underline underline-offset-4">
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          <Link
+            href="/tao-thiep-cuoi"
+            className="font-medium text-ink underline decoration-rule underline-offset-[6px] transition-colors duration-150 hover:decoration-accent"
+          >
             {t.login.createNow}
           </Link>
-          <Link href="/mau-thiep-cuoi" className="font-medium text-[#40362F] underline underline-offset-4">
+          <Link
+            href="/mau-thiep-cuoi"
+            className="font-medium text-ink underline decoration-rule underline-offset-[6px] transition-colors duration-150 hover:decoration-accent"
+          >
             {t.login.browseTemplates}
           </Link>
         </p>

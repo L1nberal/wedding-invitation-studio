@@ -5,7 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { TEMPLATES, getDefaultDesign, getTemplateBySlug } from "@/lib/templates";
 import { getServerI18n } from "@/lib/i18n/server";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
-import { Badge } from "@/components/ui";
+import { TemplateCard } from "@/components/TemplateCard";
 import { SITE_URL } from "@/lib/constants";
 
 export function generateStaticParams() {
@@ -50,14 +50,27 @@ export default async function TemplateDetailPage({
   const others = TEMPLATES.filter((tpl) => tpl.slug !== template.slug && tpl.category === template.category).slice(0, 3);
   const related = others.length > 0 ? others : TEMPLATES.filter((tpl) => tpl.slug !== template.slug).slice(0, 3);
 
+  const decorations = [
+    ...template.decorations.map((d) => t.editor.decorations[d]),
+    ...(template.pattern && template.pattern !== "none" ? [`${t.templateDetail.patternPrefix} ${template.pattern}`] : []),
+    ...(template.frameStyle ? [`${t.templateDetail.framePrefix} ${template.frameStyle}`] : []),
+  ];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <Link href="/mau-thiep-cuoi" className="inline-flex items-center gap-1 text-sm font-medium text-[#8A6D2B] hover:underline">
+      <Link
+        href="/mau-thiep-cuoi"
+        className="inline-flex items-center gap-1 text-sm font-medium text-accent underline-offset-[6px] hover:underline"
+      >
         <ArrowLeft className="h-4 w-4" aria-hidden /> {t.templateDetail.backToGallery}
       </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="mx-auto w-full max-w-md rounded-[2.5rem] bg-gradient-to-b from-[#F1EAD9] to-[#FAF7F0] p-4 shadow-inner sm:p-5">
+      <div className="mt-8 grid gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
+        <div className="relative mx-auto w-full max-w-md">
+          <div
+            aria-hidden
+            className="absolute inset-0 translate-x-4 translate-y-4 rotate-[2.5deg] rounded-[2rem] border border-rule bg-white"
+          />
           <InvitationCard
             template={template}
             content={template.defaultContent}
@@ -66,105 +79,80 @@ export default async function TemplateDetailPage({
           />
         </div>
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{t.categories[template.category]}</Badge>
-            {template.popular && <Badge className="bg-[#D6BD91] text-[#40362F]">{t.templateDetail.featuredBadge}</Badge>}
-          </div>
-          <h1 className="mt-3 font-display text-3xl font-bold text-[#40362F] sm:text-4xl">
+          <p className="text-sm text-ink-3">
+            {template.popular && <span className="font-medium text-accent">{t.templateDetail.featuredBadge} · </span>}
+            {t.categories[template.category]}
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
             {template.name}
           </h1>
-          <p className="mt-3 leading-relaxed text-[#6B5B4E]">{template.description}</p>
+          <p className="mt-4 max-w-[34rem] leading-relaxed text-ink-2">{template.description}</p>
 
-          <div className="mt-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8A7B6C]">{t.templateDetail.paletteHeading}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {[
-                { label: t.templateDetail.colorPrimary, value: template.colors.primary },
-                { label: t.templateDetail.colorSecondary, value: template.colors.secondary },
-                { label: t.templateDetail.colorAccent, value: template.colors.accent },
-                { label: t.templateDetail.colorBackground, value: template.colors.background },
-              ].map((c) => (
-                <span key={c.label} title={`${c.label}: ${c.value}`} className="flex items-center gap-1.5 rounded-full border border-[#EDE4D3] bg-white py-1 pl-1 pr-2.5 text-xs text-[#40362F]">
-                  <span className="h-5 w-5 rounded-full border border-black/10" style={{ backgroundColor: c.value }} />
-                  {c.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8A7B6C]">{t.templateDetail.decorationsHeading}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {template.decorations.map((d, i) => (
-                <span key={`${d}-${i}`} className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">❦ {t.editor.decorations[d]}</span>
-              ))}
-              {template.pattern && template.pattern !== "none" && (
-                <span className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">{t.templateDetail.patternPrefix} {template.pattern}</span>
-              )}
-              {template.frameStyle && (
-                <span className="rounded-full bg-[#F1EAD9] px-2.5 py-1 text-xs font-medium text-[#6B4F3A]">{t.templateDetail.framePrefix} {template.frameStyle}</span>
-              )}
-            </div>
-          </div>
-
-          <ul className="mt-6 space-y-2 text-sm text-[#40362F]">
-            {t.templateDetail.highlights.map((line) => (
-              <li key={line} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7A8F7D]" aria-hidden /> {line}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               href={`/tao-thiep-cuoi?template=${template.slug}`}
-              className="rounded-full bg-[#40362F] px-6 py-3 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"
+              className="rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
             >
               {t.templateDetail.useThisTemplate}
             </Link>
             <Link
               href="/mau-thiep-cuoi"
-              className="rounded-full border border-[#D6BD91] bg-white px-6 py-3 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
+              className="text-sm font-medium text-ink underline decoration-rule decoration-1 underline-offset-[6px] transition-colors duration-150 hover:decoration-accent"
             >
               {t.templateDetail.browseOthers}
             </Link>
           </div>
 
-          <dl className="mt-8 grid grid-cols-2 gap-4 text-sm">
-            <div className="rounded-xl border border-[#EDE4D3] bg-white p-4">
-              <dt className="text-[#8A7B6C]">{t.templateDetail.styleLabel}</dt>
-              <dd className="mt-1 font-medium text-[#40362F]">{t.categories[template.category]}</dd>
+          <dl className="mt-10 divide-y divide-rule border-y border-rule text-sm">
+            <div className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+              <dt className="text-ink-3">{t.templateDetail.styleLabel}</dt>
+              <dd className="font-medium text-ink">{t.categories[template.category]}</dd>
             </div>
-            <div className="rounded-xl border border-[#EDE4D3] bg-white p-4">
-              <dt className="text-[#8A7B6C]">{t.templateDetail.layoutLabel}</dt>
-              <dd className="mt-1 font-medium capitalize text-[#40362F]">{template.layout}</dd>
+            <div className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+              <dt className="text-ink-3">{t.templateDetail.layoutLabel}</dt>
+              <dd className="font-medium capitalize text-ink">{template.layout}</dd>
             </div>
+            <div className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+              <dt className="text-ink-3">{t.templateDetail.paletteHeading}</dt>
+              <dd className="flex flex-wrap gap-x-4 gap-y-2">
+                {[
+                  { label: t.templateDetail.colorPrimary, value: template.colors.primary },
+                  { label: t.templateDetail.colorSecondary, value: template.colors.secondary },
+                  { label: t.templateDetail.colorAccent, value: template.colors.accent },
+                  { label: t.templateDetail.colorBackground, value: template.colors.background },
+                ].map((c) => (
+                  <span key={c.label} title={`${c.label}: ${c.value}`} className="flex items-center gap-1.5 text-ink">
+                    <span className="h-4 w-4 rounded-full ring-1 ring-black/10" style={{ backgroundColor: c.value }} />
+                    {c.label}
+                  </span>
+                ))}
+              </dd>
+            </div>
+            {decorations.length > 0 && (
+              <div className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                <dt className="text-ink-3">{t.templateDetail.decorationsHeading}</dt>
+                <dd className="text-ink">{decorations.join(" · ")}</dd>
+              </div>
+            )}
           </dl>
+
+          <ul className="mt-8 space-y-2 text-sm text-ink-2">
+            {t.templateDetail.highlights.map((line) => (
+              <li key={line} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /> {line}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <section className="mt-16" aria-labelledby="mau-lien-quan">
-        <h2 id="mau-lien-quan" className="font-display text-2xl font-bold text-[#40362F]">
+      <section className="mt-24" aria-labelledby="mau-lien-quan">
+        <h2 id="mau-lien-quan" className="border-b border-rule pb-6 font-display text-3xl font-semibold text-ink">
           {t.templateDetail.relatedHeading}
         </h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((tpl) => (
-            <Link
-              key={tpl.id}
-              href={`/mau-thiep-cuoi/${tpl.slug}`}
-              className="group overflow-hidden rounded-2xl border border-[#EDE4D3] bg-white p-3 shadow-sm hover:shadow-md"
-            >
-              <InvitationCard
-                template={tpl}
-                content={tpl.defaultContent}
-                design={getDefaultDesign(tpl)}
-                locale={locale}
-                className="pointer-events-none rounded-xl shadow-none"
-              />
-              <p className="px-1 pb-1 pt-3 font-display text-lg font-bold text-[#40362F] group-hover:text-[#8A6D2B]">
-                {tpl.name}
-              </p>
-            </Link>
+            <TemplateCard key={tpl.id} template={tpl} locale={locale} />
           ))}
         </div>
       </section>

@@ -522,7 +522,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     aria-pressed={design.themeColor === c.value}
                     onClick={() => updateDesign({ themeColor: c.value })}
                     className={cn(
-                      "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
+                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-[#40362F]/20",
                       design.themeColor === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
                     )}
                     style={{ backgroundColor: c.value }}
@@ -545,7 +545,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     aria-pressed={design.background === c.value}
                     onClick={() => updateDesign({ background: c.value })}
                     className={cn(
-                      "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
+                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-[#40362F]/20",
                       design.background === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
                     )}
                     style={{ backgroundColor: c.value }}

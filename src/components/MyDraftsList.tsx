@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { deleteRemoteDraft, fetchRemoteDrafts } from "@/lib/draftApi";
 import { useLocale } from "@/lib/i18n/context";
 import { getTemplateBySlug } from "@/lib/templates";
@@ -47,48 +47,45 @@ export function MyDraftsList() {
   const errorMessage = error === "load" ? t.myDrafts.loadError : error === "delete" ? t.myDrafts.deleteError : "";
 
   return (
-    <section className="mt-12" aria-labelledby="ban-nhap-title">
-      <h2 id="ban-nhap-title" className="font-display text-2xl font-bold text-[#40362F]">
+    <section className="mt-16" aria-labelledby="ban-nhap-title">
+      <h2 id="ban-nhap-title" className="font-display text-3xl font-semibold text-ink">
         {t.myDrafts.title}
       </h2>
-      <p className="mt-1 text-sm text-[#6B5B4E]">{t.myDrafts.subtitle}</p>
+      <p className="mt-2 text-sm text-ink-2">{t.myDrafts.subtitle}</p>
       {errorMessage && (
         <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
           {errorMessage}
         </p>
       )}
-      <div className="mt-5 space-y-3">
+      <div className="mt-6 divide-y divide-rule border-y border-rule">
         {drafts.map((d) => {
           const tplName = getTemplateBySlug(d.templateSlug)?.name ?? d.templateSlug;
           return (
-            <article
-              key={d.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EDE4D3] bg-white p-5 shadow-sm"
-            >
+            <article key={d.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#40362F]">
+                <h3 className="font-display text-xl font-semibold text-ink">
                   {d.content.groomName || t.card.groomFallback} &amp; {d.content.brideName || t.card.brideFallback}
                 </h3>
-                <p className="mt-1 text-sm text-[#6B5B4E]">
-                  {tplName} • {d.content.date} {d.content.time ? `• ${d.content.time}` : ""}
+                <p className="mt-1 text-sm text-ink-2">
+                  {tplName} · {d.content.date} {d.content.time ? `· ${d.content.time}` : ""}
                 </p>
-                <p className="mt-1 text-xs text-[#8A7B6C]">
+                <p className="mt-1 text-xs text-ink-3">
                   {t.myDrafts.lastSaved} {new Date(d.updatedAt).toLocaleString(dateLocale)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-5">
                 <Link
                   href={`/tao-thiep-cuoi/${d.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#40362F] px-4 py-2 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
                 >
                   <Pencil className="h-4 w-4" aria-hidden /> {t.myDrafts.continueEditing}
                 </Link>
                 <button
                   type="button"
                   onClick={() => handleDelete(d.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B4B4] px-4 py-2 text-sm font-medium text-[#9B2C2C] hover:bg-[#FDF0F0]"
+                  className="text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline"
                 >
-                  <Trash2 className="h-4 w-4" aria-hidden /> {t.myDrafts.delete}
+                  {t.myDrafts.delete}
                 </button>
               </div>
             </article>

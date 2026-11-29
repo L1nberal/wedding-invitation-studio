@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
 import type { PublicInvitation } from "@/lib/types";
 
@@ -32,46 +32,47 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
   };
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-10">
       {error && (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
           {error}
         </p>
       )}
-      {invitations.map((inv) => (
-        <article key={inv.slug} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EDE4D3] bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#40362F]">
-              {inv.content.groomName} &amp; {inv.content.brideName}
-            </h2>
-            <p className="mt-1 text-sm text-[#6B5B4E]">
-              {inv.templateName} • {inv.content.date} {inv.content.time ? `• ${inv.content.time}` : ""}
-            </p>
-            <p className="mt-1 text-xs text-[#8A7B6C]">
-              {t.myInvitations.publishedAt} {new Date(inv.createdAt).toLocaleString(dateLocale)}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/thiep-cuoi/${inv.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D6BD91] px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
-            >
-              <Eye className="h-4 w-4" aria-hidden /> {t.myInvitations.viewCard}
-            </Link>
-            <button
-              type="button"
-              onClick={() => handleDelete(inv.slug)}
-              disabled={deleting === inv.slug}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B4B4] px-4 py-2 text-sm font-medium text-[#9B2C2C] hover:bg-[#FDF0F0] disabled:opacity-60"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden />
-              {deleting === inv.slug ? t.myInvitations.deleting : t.myInvitations.delete}
-            </button>
-          </div>
-        </article>
-      ))}
+      <div className="divide-y divide-rule border-y border-rule">
+        {invitations.map((inv) => (
+          <article key={inv.slug} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-ink">
+                {inv.content.groomName} &amp; {inv.content.brideName}
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">
+                {inv.templateName} · {inv.content.date} {inv.content.time ? `· ${inv.content.time}` : ""}
+              </p>
+              <p className="mt-1 text-xs text-ink-3">
+                {t.myInvitations.publishedAt} {new Date(inv.createdAt).toLocaleString(dateLocale)}
+              </p>
+            </div>
+            <div className="flex items-center gap-5">
+              <Link
+                href={`/thiep-cuoi/${inv.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne"
+              >
+                <Eye className="h-4 w-4" aria-hidden /> {t.myInvitations.viewCard}
+              </Link>
+              <button
+                type="button"
+                onClick={() => handleDelete(inv.slug)}
+                disabled={deleting === inv.slug}
+                className="text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
+              >
+                {deleting === inv.slug ? t.myInvitations.deleting : t.myInvitations.delete}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }

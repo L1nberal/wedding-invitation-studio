@@ -40,12 +40,12 @@ export default async function MyInvitationsPage() {
       }));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold text-[#40362F]">{t.myInvitations.title}</h1>
-      <p className="mt-2 text-sm text-[#6B5B4E]">{t.myInvitations.subtitle}</p>
+    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">{t.myInvitations.title}</h1>
+      <p className="mt-3 text-ink-2">{t.myInvitations.subtitle}</p>
 
       {usingLocalFallback && (
-        <p className="mt-4 rounded-xl border border-[#E5DCC8] bg-[#FBF6EC] px-4 py-3 text-xs leading-relaxed text-[#6B5B4E]">
+        <p className="mt-6 border-l-2 border-accent pl-4 text-xs leading-relaxed text-ink-2">
           {t.myInvitations.fallbackBeforeTable} <code className="font-semibold text-[#40362F]">invitations</code>{" "}
           {t.myInvitations.fallbackAfterTable}{" "}
           <code className="font-semibold text-[#40362F]">supabase/migrations/001_invitations.sql</code>{" "}
@@ -56,12 +56,12 @@ export default async function MyInvitationsPage() {
       )}
 
       {invitations.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[#D6BD91] bg-white px-6 py-12 text-center">
-          <p className="font-display text-xl font-bold text-[#40362F]">{t.myInvitations.emptyTitle}</p>
-          <p className="mt-2 text-sm text-[#6B5B4E]">{t.myInvitations.emptyBody}</p>
+        <div className="mt-10 border-y border-rule py-14 text-center">
+          <p className="font-display text-2xl font-semibold text-ink">{t.myInvitations.emptyTitle}</p>
+          <p className="mt-2 text-sm text-ink-2">{t.myInvitations.emptyBody}</p>
           <Link
             href="/tao-thiep-cuoi"
-            className="mt-5 inline-block rounded-full bg-[#40362F] px-5 py-2.5 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"
+            className="mt-6 inline-block rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
           >
             {t.myInvitations.createCta}
           </Link>
