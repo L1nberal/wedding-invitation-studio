@@ -32,11 +32,11 @@ export default async function GalleryPage({
   const path = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold text-[#40362F] sm:text-4xl">
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">
         {t.gallery.title}
       </h1>
-      <p className="mt-2 max-w-2xl text-[#6B5B4E]">{t.gallery.subtitle}</p>
+      <p className="mt-3 max-w-2xl text-ink-2">{t.gallery.subtitle}</p>
       <GalleryClient initialQuery={q ?? ""} />
 
       <script

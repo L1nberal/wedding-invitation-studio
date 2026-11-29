@@ -70,19 +70,19 @@ const vi = {
     howItWorksSubtitle: "Bốn bước đơn giản để có thiệp cưới của riêng bạn.",
     steps: [
       {
-        title: "1. Chọn mẫu thiệp",
+        title: "Chọn mẫu thiệp",
         text: "Duyệt hơn 25 mẫu thiệp theo phong cách: tối giản, hoa lá, sang trọng, truyền thống Việt…",
       },
       {
-        title: "2. Tùy chỉnh nội dung",
+        title: "Tùy chỉnh nội dung",
         text: "Đổi tên cô dâu chú rể, ngày giờ, địa điểm, tải ảnh cưới và chọn màu sắc, phông chữ.",
       },
       {
-        title: "3. Xuất thiệp PNG",
+        title: "Xuất thiệp PNG",
         text: "Tải thiệp về dưới dạng ảnh PNG chất lượng cao để in hoặc gửi qua Zalo, Messenger.",
       },
       {
-        title: "4. Chia sẻ bằng link & QR",
+        title: "Chia sẻ bằng link & QR",
         text: "Xuất bản thiệp với đường link riêng và mã QR — khách mời mở xem không cần đăng nhập.",
       },
     ],
@@ -92,15 +92,15 @@ const vi = {
     featuresTitle: "Vì sao chọn Wedly?",
     features: [
       {
-        title: "27 mẫu thiệp độc đáo",
+        title: "{count} mẫu thiệp độc đáo",
         text: "Mỗi mẫu có bố cục, họa tiết và bảng màu riêng — không trùng lặp.",
       },
       {
         title: "Hỗ trợ tiếng Việt & Anh",
-        text: "8 phông chữ tuyển chọn hỗ trợ đầy đủ dấu tiếng Việt và giao diện song ngữ Việt — Anh.",
+        text: "{fonts} phông chữ hỗ trợ đầy đủ dấu tiếng Việt, giao diện chuyển Việt — Anh bất cứ lúc nào.",
       },
       {
-        title: "Chia sẻ dễ dàng",
+        title: "Một link, một mã QR",
         text: "Link công khai và mã QR cho thiệp cưới của bạn, xem được trên mọi thiết bị.",
       },
       {
@@ -165,7 +165,7 @@ const vi = {
     emptyTitle: "Chưa có mẫu phù hợp",
     emptyBody: "Hãy thử tìm “Hoa”, “Sang trọng” hoặc chọn “Tất cả” để xem toàn bộ mẫu.",
     clearFilters: "Xóa bộ lọc",
-    featuredBadge: "★ Nổi bật",
+    featuredBadge: "Nổi bật",
     paletteAria: "Bảng màu mẫu",
     viewTemplateAria: "Xem mẫu",
     useTemplate: "Dùng mẫu này →",
@@ -179,8 +179,8 @@ const vi = {
     colorAccent: "Điểm nhấn",
     colorBackground: "Nền",
     decorationsHeading: "Họa tiết",
-    patternPrefix: "✦ nền",
-    framePrefix: "▣ khung",
+    patternPrefix: "nền",
+    framePrefix: "khung",
     highlights: [
       "Xem trước trực tiếp khi chỉnh sửa",
       "Tải ảnh cưới của hai bạn lên thiệp",
@@ -572,19 +572,19 @@ const en: Dictionary = {
     howItWorksSubtitle: "Four simple steps to craft your wedding invitation.",
     steps: [
       {
-        title: "1. Choose a template",
+        title: "Choose a template",
         text: "Browse 25+ templates across styles: minimalist, floral, luxury, traditional Vietnamese…",
       },
       {
-        title: "2. Customize details",
+        title: "Customize details",
         text: "Edit couple names, date, venue, upload your wedding photo, and pick colors and fonts.",
       },
       {
-        title: "3. Export as PNG",
+        title: "Export as PNG",
         text: "Download a crisp high-resolution PNG ready for printing or sharing via chat apps.",
       },
       {
-        title: "4. Share via link & QR",
+        title: "Share via link & QR",
         text: "Publish with a dedicated link and QR code — guests can view it without signing in.",
       },
     ],
@@ -594,15 +594,15 @@ const en: Dictionary = {
     featuresTitle: "Why choose Wedly?",
     features: [
       {
-        title: "27 unique templates",
+        title: "{count} unique templates",
         text: "Each design has its own layout, ornaments, and color palette — never cookie-cutter.",
       },
       {
         title: "Vietnamese & English",
-        text: "8 curated fonts with full Vietnamese diacritics and seamless Vietnamese/English switching.",
+        text: "{fonts} fonts with full Vietnamese diacritics. Switch between Vietnamese and English at any time.",
       },
       {
-        title: "Effortless sharing",
+        title: "One link, one QR code",
         text: "A public link and QR code for your invitation, looking great on every device.",
       },
       {
@@ -667,7 +667,7 @@ const en: Dictionary = {
     emptyTitle: "No matching templates",
     emptyBody: "Try searching for “Hoa”, “Luxury”, or pick “All” to browse every template.",
     clearFilters: "Clear filters",
-    featuredBadge: "★ Featured",
+    featuredBadge: "Featured",
     paletteAria: "Template color palette",
     viewTemplateAria: "View template",
     useTemplate: "Use template →",
@@ -681,8 +681,8 @@ const en: Dictionary = {
     colorAccent: "Accent",
     colorBackground: "Background",
     decorationsHeading: "Ornaments",
-    patternPrefix: "✦ pattern",
-    framePrefix: "▣ frame",
+    patternPrefix: "pattern",
+    framePrefix: "frame",
     highlights: [
       "Live preview as you edit",
       "Upload your own couple photo",

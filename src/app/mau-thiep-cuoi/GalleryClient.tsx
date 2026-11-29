@@ -102,22 +102,22 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((tpl) => (
             <TemplateCard key={tpl.id} template={tpl} locale={locale} />
           ))}
         </div>
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-[#D6BD91] bg-white px-6 py-12 text-center">
-          <p className="font-display text-xl font-bold text-[#40362F]">{t.gallery.emptyTitle}</p>
-          <p className="mt-2 text-sm text-[#6B5B4E]">{t.gallery.emptyBody}</p>
+        <div className="mt-6 border-y border-rule py-14 text-center">
+          <p className="font-display text-2xl font-semibold text-ink">{t.gallery.emptyTitle}</p>
+          <p className="mt-2 text-sm text-ink-2">{t.gallery.emptyBody}</p>
           <button
             type="button"
             onClick={() => {
               setQuery("");
               setCategory("all");
             }}
-            className="mt-4 rounded-full bg-[#40362F] px-5 py-2.5 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"
+            className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
           >
             {t.gallery.clearFilters}
           </button>
