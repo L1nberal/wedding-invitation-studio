@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, FolderHeart, LogOut } from "lucide-react";
+import { ChevronDown, FolderHeart, Loader2, LogOut } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
 import { signOut } from "@/lib/authApi";
 
@@ -56,6 +56,7 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
   const router = useRouter();
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,9 +76,14 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
   }, [open]);
 
   const handleSignOut = async () => {
-    await signOut();
-    setOpen(false);
-    router.refresh();
+    setSigningOut(true);
+    try {
+      await signOut();
+      setOpen(false);
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   return (
@@ -121,10 +127,16 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
               type="button"
               role="menuitem"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-[#F1EAD9]"
+              disabled={signingOut}
+              aria-busy={signingOut}
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-[#F1EAD9] disabled:opacity-60"
             >
-              <LogOut className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
-              {t.nav.signOut}
+              {signingOut ? (
+                <Loader2 className="h-4 w-4 animate-spin text-[#8A6D2B]" aria-hidden />
+              ) : (
+                <LogOut className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
+              )}
+              {signingOut ? t.nav.signingOut : t.nav.signOut}
             </button>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Pencil } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 import { deleteRemoteDraft, fetchRemoteDrafts } from "@/lib/draftApi";
 import { useLocale } from "@/lib/i18n/context";
 import { getTemplateBySlug } from "@/lib/templates";
@@ -11,6 +11,7 @@ import type { InvitationDraft } from "@/lib/types";
 export function MyDraftsList() {
   const { locale, t } = useLocale();
   const [drafts, setDrafts] = useState<InvitationDraft[] | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";
 
@@ -33,11 +34,15 @@ export function MyDraftsList() {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm(t.myDrafts.confirmDelete)) return;
+    setDeletingId(id);
+    setError("");
     try {
       await deleteRemoteDraft(id);
       setDrafts((prev) => prev?.filter((d) => d.id !== id) ?? null);
     } catch {
       setError("delete");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -83,9 +88,12 @@ export function MyDraftsList() {
                 <button
                   type="button"
                   onClick={() => handleDelete(d.id)}
-                  className="text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline"
+                  disabled={deletingId === d.id}
+                  aria-busy={deletingId === d.id}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
                 >
-                  {t.myDrafts.delete}
+                  {deletingId === d.id && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                  {deletingId === d.id ? t.myDrafts.deleting : t.myDrafts.delete}
                 </button>
               </div>
             </article>

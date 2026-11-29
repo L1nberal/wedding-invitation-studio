@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, FolderHeart, HelpCircle, LayoutGrid, LogOut, Menu, Sparkles, X } from "lucide-react";
+import { BookOpen, FolderHeart, HelpCircle, LayoutGrid, Loader2, LogOut, Menu, Sparkles, X } from "lucide-react";
 import { AuthButton, type AuthUserInfo } from "@/components/AuthButton";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLocale } from "@/lib/i18n/context";
@@ -20,6 +20,7 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
   const router = useRouter();
   const { locale, t } = useLocale();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const open = openedPath === pathname;
 
   useEffect(() => {
@@ -43,9 +44,14 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
   ];
 
   const handleSignOut = async () => {
-    await signOut();
-    setOpenedPath(null);
-    router.refresh();
+    setSigningOut(true);
+    try {
+      await signOut();
+      setOpenedPath(null);
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   return (
@@ -147,10 +153,16 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5DCC8] px-3 py-1.5 text-xs font-medium text-[#40362F] hover:bg-[#F1EAD9]"
+                    disabled={signingOut}
+                    aria-busy={signingOut}
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5DCC8] px-3 py-1.5 text-xs font-medium text-[#40362F] hover:bg-[#F1EAD9] disabled:opacity-60"
                   >
-                    <LogOut className="h-3.5 w-3.5" aria-hidden />
-                    {t.nav.signOut}
+                    {signingOut ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                    ) : (
+                      <LogOut className="h-3.5 w-3.5" aria-hidden />
+                    )}
+                    {signingOut ? t.nav.signingOut : t.nav.signOut}
                   </button>
                 </div>
               ) : configured ? (

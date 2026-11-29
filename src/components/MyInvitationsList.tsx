@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye, Loader2 } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
 import type { PublicInvitation } from "@/lib/types";
 
@@ -65,8 +65,10 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
                 type="button"
                 onClick={() => handleDelete(inv.slug)}
                 disabled={deleting === inv.slug}
-                className="text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
+                aria-busy={deleting === inv.slug}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
               >
+                {deleting === inv.slug && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                 {deleting === inv.slug ? t.myInvitations.deleting : t.myInvitations.delete}
               </button>
             </div>

@@ -195,6 +195,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   const [future, setFuture] = useState<InvitationDraft[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [justSavedDraft, setJustSavedDraft] = useState(false);
   const [draftError, setDraftError] = useState("");
   const [tab, setTab] = useState<Tab>("edit");
@@ -241,6 +242,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   }, [draft, pristineJson, persistDraft, timeLocale, ed.saveDraftFallbackError]);
 
   const saveDraftNow = useCallback(async () => {
+    setSavingDraft(true);
     try {
       await persistDraft({ ...draft, updatedAt: new Date().toISOString() });
       setDraftError("");
@@ -249,6 +251,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       setTimeout(() => setJustSavedDraft(false), 2500);
     } catch (err) {
       setDraftError(errorMessage(err, ed.saveDraftFallbackError));
+    } finally {
+      setSavingDraft(false);
     }
   }, [draft, persistDraft, timeLocale, ed.saveDraftFallbackError]);
 
@@ -758,8 +762,14 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             variant="outline"
             className="px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm"
             onClick={saveDraftNow}
+            disabled={savingDraft}
+            aria-busy={savingDraft}
           >
-            {justSavedDraft ? (
+            {savingDraft ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {ed.savingDraft}
+              </>
+            ) : justSavedDraft ? (
               <>
                 <Check className="h-4 w-4 text-[#5C7A5E]" aria-hidden /> {ed.draftSaved}
               </>
