@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { getCachedJwks } from "@/lib/supabase/jwks";
 
 /**
  * Refresh the Supabase auth session on every request so the user
@@ -37,9 +38,9 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // getClaims refreshes an expired session and verifies the JWT locally
-  // against the project's cached signing keys (ES256), so this no longer
-  // costs a network round trip to Supabase Auth on every page view.
-  await supabase.auth.getClaims();
+  // Pass the process-cached JWKS so getClaims() verifies the ES256 JWT locally
+  // in <1ms instead of fetching /.well-known/jwks.json on every request.
+  const jwks = await getCachedJwks();
+  await supabase.auth.getClaims(undefined, jwks ? { jwks } : undefined);
   return supabaseResponse;
 }

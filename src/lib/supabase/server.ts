@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { type NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { getCachedJwks } from "@/lib/supabase/jwks";
 
 /**
  * Server Supabase client (reads/writes auth cookies).
@@ -64,9 +65,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!isSupabaseConfigured()) return null;
   const cookieStore = await cookies();
   if (!cookieStore.getAll().some((c) => c.name.startsWith("sb-"))) return null;
-  const supabase = await createClient();
+  const [supabase, jwks] = await Promise.all([createClient(), getCachedJwks()]);
   if (!supabase) return null;
-  const { data, error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims(undefined, jwks ? { jwks } : undefined);
   if (error || !data?.claims.sub) return null;
   const { claims } = data;
   return {
