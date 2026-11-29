@@ -18,17 +18,19 @@ function languageTarget(pathname: string, code: Locale): string | null {
 
 /** Compact VI | EN toggle persisted via cookie. */
 export function LanguageSwitcher({ className }: { className?: string }) {
-  const { locale, setLocale, t } = useLocale();
+  const { locale, isSwitching, setLocale, t } = useLocale();
   const pathname = usePathname();
 
   return (
     <div
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full border border-[#E5DCC8] bg-white p-0.5 text-xs font-semibold",
+        "inline-flex shrink-0 items-center rounded-full border border-[#E5DCC8] bg-white p-0.5 text-xs font-semibold transition-opacity",
+        isSwitching && "opacity-70",
         className,
       )}
       role="group"
       aria-label={t.common.switchLanguage}
+      aria-busy={isSwitching}
     >
       {(["vi", "en"] as const).map((code) => {
         const active = locale === code;
@@ -36,13 +38,14 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <button
             key={code}
             type="button"
+            disabled={isSwitching}
             onClick={() => {
               const target = languageTarget(pathname, code);
               setLocale(code, target ?? undefined);
             }}
             aria-pressed={active}
             className={cn(
-              "rounded-full px-2.5 py-1 uppercase transition-colors",
+              "rounded-full px-2.5 py-1 uppercase transition-colors disabled:cursor-wait",
               active
                 ? "bg-[#40362F] text-[#FAF7F0]"
                 : "text-[#6B5B4E] hover:text-[#40362F]",

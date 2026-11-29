@@ -1,18 +1,20 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, localeForPath, type Locale } from "./types";
 import { getDictionary, type Dictionary } from "./dictionaries";
 
 interface LocaleContextValue {
   locale: Locale;
+  isSwitching: boolean;
   setLocale: (next: Locale, navigateTo?: string) => void;
   t: Dictionary;
 }
 
 const LocaleContext = createContext<LocaleContextValue>({
   locale: DEFAULT_LOCALE,
+  isSwitching: false,
   setLocale: () => {},
   t: getDictionary(DEFAULT_LOCALE),
 });
@@ -26,6 +28,7 @@ export function LocaleProvider({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [isSwitching, startTransition] = useTransition();
   const [syncedInitial, setSyncedInitial] = useState<Locale>(initialLocale);
   const [cookieLocale, setCookieLocale] = useState<Locale>(initialLocale);
 
@@ -35,32 +38,38 @@ export function LocaleProvider({
   }
 
   const pathLocale = localeForPath(pathname);
+  if (pathLocale && pathLocale !== cookieLocale) {
+    setCookieLocale(pathLocale);
+  }
+
   const locale = pathLocale ?? cookieLocale;
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    if (pathLocale && pathLocale !== initialLocale) {
+    if (pathLocale) {
       document.cookie = `${LOCALE_COOKIE}=${pathLocale}; path=/; max-age=31536000; SameSite=Lax`;
-      router.refresh();
     }
-  }, [locale, pathLocale, initialLocale, router]);
+  }, [locale, pathLocale]);
 
+  // Wait for the server navigation/refresh inside a transition so header,
+  // page body, and footer all switch in one frame instead of two waves.
   const setLocale = useCallback(
     (next: Locale, navigateTo?: string) => {
+      if (next === locale && !navigateTo) return;
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
-      document.documentElement.lang = next;
-      setCookieLocale(next);
-      if (navigateTo) {
-        router.push(navigateTo);
-        return;
-      }
-      if (next !== locale) router.refresh();
+      startTransition(() => {
+        if (navigateTo) {
+          router.push(navigateTo);
+        } else {
+          router.refresh();
+        }
+      });
     },
     [locale, router],
   );
 
   return (
-    <LocaleContext.Provider value={{ locale, setLocale, t: getDictionary(locale) }}>
+    <LocaleContext.Provider value={{ locale, isSwitching, setLocale, t: getDictionary(locale) }}>
       {children}
     </LocaleContext.Provider>
   );
