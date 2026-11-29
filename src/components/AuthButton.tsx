@@ -5,11 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, FolderHeart, LogOut } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
-import {
-  createClient,
-  isGoogleProviderEnabled,
-  signInWithGoogle,
-} from "@/lib/supabase/client";
+import { signOut } from "@/lib/authApi";
 
 export interface AuthUserInfo {
   name: string;
@@ -79,8 +75,7 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
   }, [open]);
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    if (supabase) await supabase.auth.signOut();
+    await signOut();
     setOpen(false);
     router.refresh();
   };
@@ -141,19 +136,6 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
 export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = "link" }: AuthButtonProps) {
   const { t } = useLocale();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (mode !== "oauth" || !configured || user) return;
-    let cancelled = false;
-    isGoogleProviderEnabled().then((enabled) => {
-      if (!cancelled) setGoogleEnabled(enabled);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, configured, user]);
 
   if (!configured) {
     return (
@@ -182,33 +164,17 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
     );
   }
 
-  const providerOff = googleEnabled === false;
+  // Plain <a> (not <Link>): /auth/login is a route handler that sets the PKCE
+  // cookie and redirects to Google, so it must be a full navigation, never prefetched.
   return (
-    <span className="inline-flex flex-col items-center">
-      <button
-        type="button"
-        disabled={busy || providerOff}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          const result = await signInWithGoogle(next);
-          if (!result.ok) {
-            const msg = result.error.toLowerCase();
-            setError(
-              msg.includes("provider is not enabled") || msg.includes("unsupported provider")
-                ? t.nav.googleProviderOff
-                : t.nav.googleSignInFailed,
-            );
-          }
-          setBusy(false);
-        }}
-        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <GoogleMark />
-        {busy ? t.nav.redirecting : t.nav.signInWithGoogle}
-      </button>
-      {providerOff && <span className="mt-1 max-w-xs text-xs text-red-700">{t.nav.googleProviderOff}</span>}
-      {error && !providerOff && <span className="mt-1 max-w-xs text-xs text-red-700">{error}</span>}
-    </span>
+    <a
+      href={`/auth/login?next=${encodeURIComponent(next)}`}
+      onClick={() => setBusy(true)}
+      aria-disabled={busy}
+      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9] aria-disabled:pointer-events-none aria-disabled:opacity-60"
+    >
+      <GoogleMark />
+      {busy ? t.nav.redirecting : t.nav.signInWithGoogle}
+    </a>
   );
 }

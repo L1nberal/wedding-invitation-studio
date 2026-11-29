@@ -7,7 +7,7 @@ import { BookOpen, FolderHeart, HelpCircle, LayoutGrid, LogOut, Menu, Sparkles, 
 import { AuthButton, type AuthUserInfo } from "@/components/AuthButton";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLocale } from "@/lib/i18n/context";
-import { createClient } from "@/lib/supabase/client";
+import { signOut } from "@/lib/authApi";
 import { cn } from "@/lib/utils";
 
 interface HeaderNavProps {
@@ -41,8 +41,7 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
   ];
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    if (supabase) await supabase.auth.signOut();
+    await signOut();
     setOpenedPath(null);
     router.refresh();
   };

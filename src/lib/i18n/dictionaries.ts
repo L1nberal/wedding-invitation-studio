@@ -28,9 +28,6 @@ const vi = {
     accountAria: "Tài khoản của",
     redirecting: "Đang chuyển…",
     googleNotConfiguredTitle: "Google login chưa được cấu hình — xem README mục 'Đăng nhập Google'",
-    googleProviderOff:
-      "Google chưa được bật trong Supabase của project này — xem hướng dẫn ở cuối trang đăng nhập.",
-    googleSignInFailed: "Không đăng nhập được — thử lại sau.",
   },
   footer: {
     tagline: "Studio thiệp cưới trực tuyến cho các cặp đôi — đẹp, đơn giản và đầy cảm xúc.",
@@ -518,9 +515,6 @@ const en: Dictionary = {
     accountAria: "Account menu for",
     redirecting: "Redirecting…",
     googleNotConfiguredTitle: "Google sign-in is not configured — see README",
-    googleProviderOff:
-      "Google sign-in is not enabled in this project's Supabase settings — see the instructions at the bottom of the sign-in page.",
-    googleSignInFailed: "Could not sign in — please try again.",
   },
   footer: {
     tagline: "Online wedding invitation studio for couples — elegant, simple, and heartfelt.",
