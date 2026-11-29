@@ -43,8 +43,8 @@ npm test         # Vitest (unit tests)
 
 | Biến | Bắt buộc | Mô tả |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Không | URL project Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Không | Anon key Supabase |
+| `SUPABASE_URL` | Không | URL project Supabase (chỉ server, không có `NEXT_PUBLIC_`) |
+| `SUPABASE_ANON_KEY` | Không | Anon/publishable key Supabase (chỉ server, không có `NEXT_PUBLIC_`) |
 | `NEXT_PUBLIC_SITE_URL` | Không | URL public của site (mặc định `https://wedly.vercel.app`) |
 | `NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT` | Không | Publisher ID AdSense, dạng `ca-pub-…` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_LANDING_TOP` | Không | Slot quảng cáo: trang chủ, dưới hero |
@@ -67,8 +67,12 @@ trình duyệt; thiệp đã xuất bản lưu trong bộ nhớ tạm của serv
    **Chạy cả hai file** — nếu chỉ chạy 001, thiệp xuất bản sẽ không gắn vào tài khoản.
    (Nếu chưa chạy 002, việc xuất bản vẫn hoạt động — API sẽ lưu thiệp dạng
    khách — nhưng “Thiệp của tôi” sẽ trống cho tới khi chạy 002.)
-2. Điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` vào `.env.local`
-   (local) và vào Environment Variables trên Vercel (production).
+2. Điền `SUPABASE_URL` và `SUPABASE_ANON_KEY` vào `.env.local`
+   (local) và vào Environment Variables trên Vercel (production). Hai biến này
+   không có tiền tố `NEXT_PUBLIC_` nên không bao giờ bị đưa vào JavaScript của
+   trình duyệt; trình duyệt chỉ gọi Supabase qua các route của app
+   (`/auth/login`, `/auth/callback`, `/auth/signout`, `/api/*`). Đổi tên biến thì
+   phải **Redeploy** trên Vercel.
 3. Khi đã cấu hình, API sẽ lưu/đọc thiệp từ Supabase thay vì bộ nhớ tạm.
 
 ## Đăng nhập Google (Supabase Auth, tùy chọn)
@@ -89,20 +93,23 @@ trong trình chỉnh sửa vẫn lưu localStorage; chỉ thiệp đã xuất b�
 theo tài khoản.
 
 **Cách luồng đăng nhập hoạt động (và đã sửa gì):**
-- `signInWithGoogle` chuyển về cùng origin đang dùng (`window.location.origin`),
-  không dùng `NEXT_PUBLIC_SITE_URL` cứng — trước đây chạy local sẽ bị chuyển
-  sang `wedly.vercel.app`, mất PKCE code verifier và cookie session nên về
-  tới site vẫn chưa đăng nhập.
+- Nút “Đăng nhập với Google” là link tới `/auth/login`: route này chạy trên
+  server (không cần key Supabase ở trình duyệt), chuyển về cùng origin đang
+  dùng (host của request), không dùng `NEXT_PUBLIC_SITE_URL` cứng — trước đây
+  chạy local sẽ bị chuyển sang `wedly.vercel.app`, mất PKCE code verifier và
+  cookie session nên về tới site vẫn chưa đăng nhập. Đăng xuất gọi
+  `POST /auth/signout`.
 - `/auth/callback` tạo response redirect trước rồi mới đổi `code` lấy session,
   để cookie session được ghi đúng lên response trả về; sau đó revalidate layout
   để header render lại trạng thái đã đăng nhập.
-- Nếu Google chưa được bật trong Supabase, trang đăng nhập kiểm tra trước qua
-  endpoint `/auth/v1/settings` và hiện lỗi rõ ràng bằng tiếng Việt thay vì
+- Nếu Google chưa được bật trong Supabase, `/auth/login` kiểm tra trước qua
+  endpoint `/auth/v1/settings` và chuyển về `/dang-nhap?error=provider_not_enabled`
+  với lỗi rõ ràng bằng tiếng Việt thay vì
   để Supabase trả về JSON 400 “Unsupported provider: provider is not enabled”.
   Callback cũng map lỗi đó sang `?error=provider_not_enabled`.
 
-Code đã xong (`src/lib/supabase/client.ts`, `server.ts`, `middleware.ts`,
-`src/middleware.ts`, `src/app/auth/callback/route.ts`, header `AuthButton`,
+Code đã xong (`src/lib/supabase/server.ts`, `middleware.ts`,
+`src/middleware.ts`, `src/app/auth/{login,callback,signout}/route.ts`, header `AuthButton`,
 trang `/dang-nhap`, `/thiep-cua-toi`).
 **Riêng phần cấu hình sau phải tự làm trong Supabase + Google Cloud — code không
 tự bật được:**
