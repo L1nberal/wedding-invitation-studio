@@ -9,6 +9,9 @@ import { getTemplateBySlug } from "@/lib/templates";
 import { listPublicInvitationsByUser } from "@/lib/publicStore";
 import { MyInvitationsList, type MyInvitationRow } from "@/components/MyInvitationsList";
 import { MyDraftsList, type MyDraftRow } from "@/components/MyDraftsList";
+import { RefreshOnVisit } from "@/components/RefreshOnVisit";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
@@ -111,6 +114,7 @@ export default async function MyInvitationsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <RefreshOnVisit />
       <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">{t.myInvitations.title}</h1>
       <p className="mt-3 text-ink-2">{t.myInvitations.subtitle}</p>
 

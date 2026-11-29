@@ -20,7 +20,12 @@ export interface MyInvitationRow {
 export function MyInvitationsList({ invitations }: { invitations: MyInvitationRow[] }) {
   const router = useRouter();
   const { locale, t } = useLocale();
+  const [prevInvitations, setPrevInvitations] = useState(invitations);
   const [items, setItems] = useState<MyInvitationRow[]>(invitations);
+  if (invitations !== prevInvitations) {
+    setPrevInvitations(invitations);
+    setItems(invitations);
+  }
   const [deleting, setDeleting] = useState("");
   const [error, setError] = useState("");
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";

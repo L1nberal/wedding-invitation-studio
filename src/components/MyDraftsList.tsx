@@ -25,7 +25,12 @@ export function MyDraftsList({
   loadError?: boolean;
 }) {
   const { locale, t } = useLocale();
+  const [prevDrafts, setPrevDrafts] = useState(initialDrafts);
   const [drafts, setDrafts] = useState<MyDraftRow[]>(initialDrafts);
+  if (initialDrafts !== prevDrafts) {
+    setPrevDrafts(initialDrafts);
+    setDrafts(initialDrafts);
+  }
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<"" | "load" | "delete">(loadError ? "load" : "");
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";
