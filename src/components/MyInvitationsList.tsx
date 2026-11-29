@@ -20,21 +20,29 @@ export interface MyInvitationRow {
 export function MyInvitationsList({ invitations }: { invitations: MyInvitationRow[] }) {
   const router = useRouter();
   const { locale, t } = useLocale();
+  const [items, setItems] = useState<MyInvitationRow[]>(invitations);
   const [deleting, setDeleting] = useState("");
   const [error, setError] = useState("");
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";
 
   const handleDelete = async (slug: string) => {
+    if (deleting) return;
     if (!window.confirm(t.myInvitations.confirmDelete)) return;
     setDeleting(slug);
     setError("");
-    const res = await fetch(`/api/invitations/${encodeURIComponent(slug)}`, { method: "DELETE" });
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/invitations/${encodeURIComponent(slug)}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError(t.myInvitations.deleteError);
+        return;
+      }
+      setItems((prev) => prev.filter((inv) => inv.slug !== slug));
+      router.refresh();
+    } catch {
       setError(t.myInvitations.deleteError);
+    } finally {
       setDeleting("");
-      return;
     }
-    router.refresh();
   };
 
   return (
@@ -45,7 +53,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
         </p>
       )}
       <div className="divide-y divide-rule border-y border-rule">
-        {invitations.map((inv) => (
+        {items.map((inv) => (
           <article key={inv.slug} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
@@ -70,9 +78,9 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
               <button
                 type="button"
                 onClick={() => handleDelete(inv.slug)}
-                disabled={deleting === inv.slug}
+                disabled={deleting !== ""}
                 aria-busy={deleting === inv.slug}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {deleting === inv.slug && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                 {deleting === inv.slug ? t.myInvitations.deleting : t.myInvitations.delete}

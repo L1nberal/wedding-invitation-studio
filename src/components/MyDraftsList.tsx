@@ -31,6 +31,7 @@ export function MyDraftsList({
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";
 
   const handleDelete = async (id: string) => {
+    if (deletingId) return;
     if (!window.confirm(t.myDrafts.confirmDelete)) return;
     setDeletingId(id);
     setError("");
@@ -84,9 +85,9 @@ export function MyDraftsList({
                 <button
                   type="button"
                   onClick={() => handleDelete(d.id)}
-                  disabled={deletingId === d.id}
+                  disabled={deletingId !== null}
                   aria-busy={deletingId === d.id}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9B2C2C] underline-offset-[6px] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {deletingId === d.id && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                   {deletingId === d.id ? t.myDrafts.deleting : t.myDrafts.delete}
