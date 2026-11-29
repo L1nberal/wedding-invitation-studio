@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getTemplateBySlug } from "@/lib/templates";
 import { draftBodySchema } from "@/lib/validation";
 import type { InvitationDraft } from "@/lib/types";
@@ -29,13 +29,10 @@ function isMissingGrant(error: SupabaseErrorLike): boolean {
 
 /** GET /api/drafts — the logged-in user's drafts, most recently saved first. */
 export async function GET() {
-  const supabase = await createClient();
+  const [supabase, user] = await Promise.all([createClient(), getCurrentUser()]);
   if (!supabase) {
     return NextResponse.json({ error: "Chưa cấu hình Supabase." }, { status: 503 });
   }
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Bạn cần đăng nhập để xem bản nháp." }, { status: 401 });
   }

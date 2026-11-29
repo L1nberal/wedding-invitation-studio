@@ -403,6 +403,7 @@ const vi = {
     title: "Bản nháp tự động lưu",
     subtitle:
       "Các thiệp bạn đã chỉnh sửa, được lưu vào tài khoản của bạn và mở lại trên mọi thiết bị.",
+    loading: "Đang tải bản nháp…",
     lastSaved: "Lưu lần cuối:",
     continueEditing: "Tiếp tục sửa",
     delete: "Xóa",
@@ -907,6 +908,7 @@ const en: Dictionary = {
   myDrafts: {
     title: "Autosaved drafts",
     subtitle: "Invitations you edited are saved to your account so you can continue on any device.",
+    loading: "Loading drafts…",
     lastSaved: "Last saved:",
     continueEditing: "Continue editing",
     delete: "Delete",

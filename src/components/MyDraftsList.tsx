@@ -1,36 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, Pencil } from "lucide-react";
-import { deleteRemoteDraft, fetchRemoteDrafts } from "@/lib/draftApi";
+import { deleteRemoteDraft } from "@/lib/draftApi";
 import { useLocale } from "@/lib/i18n/context";
-import { getTemplateBySlug } from "@/lib/templates";
-import type { InvitationDraft } from "@/lib/types";
 
-export function MyDraftsList() {
+export interface MyDraftRow {
+  id: string;
+  templateSlug: string;
+  templateName: string;
+  groomName: string;
+  brideName: string;
+  date: string;
+  time?: string;
+  updatedAt: string;
+}
+
+export function MyDraftsList({
+  initialDrafts,
+  loadError = false,
+}: {
+  initialDrafts: MyDraftRow[];
+  loadError?: boolean;
+}) {
   const { locale, t } = useLocale();
-  const [drafts, setDrafts] = useState<InvitationDraft[] | null>(null);
+  const [drafts, setDrafts] = useState<MyDraftRow[]>(initialDrafts);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"" | "load" | "delete">(loadError ? "load" : "");
   const dateLocale = locale === "en" ? "en-US" : "vi-VN";
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchRemoteDrafts()
-      .then((list) => {
-        if (!cancelled) setDrafts(list);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("load");
-          setDrafts([]);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleDelete = async (id: string) => {
     if (!window.confirm(t.myDrafts.confirmDelete)) return;
@@ -38,7 +36,7 @@ export function MyDraftsList() {
     setError("");
     try {
       await deleteRemoteDraft(id);
-      setDrafts((prev) => prev?.filter((d) => d.id !== id) ?? null);
+      setDrafts((prev) => prev.filter((d) => d.id !== id));
     } catch {
       setError("delete");
     } finally {
@@ -46,7 +44,6 @@ export function MyDraftsList() {
     }
   };
 
-  if (drafts === null) return null;
   if (drafts.length === 0 && !error) return null;
 
   const errorMessage = error === "load" ? t.myDrafts.loadError : error === "delete" ? t.myDrafts.deleteError : "";
@@ -62,17 +59,16 @@ export function MyDraftsList() {
           {errorMessage}
         </p>
       )}
-      <div className="mt-6 divide-y divide-rule border-y border-rule">
-        {drafts.map((d) => {
-          const tplName = getTemplateBySlug(d.templateSlug)?.name ?? d.templateSlug;
-          return (
+      {drafts.length > 0 && (
+        <div className="mt-6 divide-y divide-rule border-y border-rule">
+          {drafts.map((d) => (
             <article key={d.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
               <div>
                 <h3 className="font-display text-xl font-semibold text-ink">
-                  {d.content.groomName || t.card.groomFallback} &amp; {d.content.brideName || t.card.brideFallback}
+                  {d.groomName || t.card.groomFallback} &amp; {d.brideName || t.card.brideFallback}
                 </h3>
                 <p className="mt-1 text-sm text-ink-2">
-                  {tplName} · {d.content.date} {d.content.time ? `· ${d.content.time}` : ""}
+                  {d.templateName} · {d.date} {d.time ? `· ${d.time}` : ""}
                 </p>
                 <p className="mt-1 text-xs text-ink-3">
                   {t.myDrafts.lastSaved} {new Date(d.updatedAt).toLocaleString(dateLocale)}
@@ -97,9 +93,9 @@ export function MyDraftsList() {
                 </button>
               </div>
             </article>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

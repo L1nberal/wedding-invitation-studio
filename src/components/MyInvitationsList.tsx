@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, Loader2 } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
-import type { PublicInvitation } from "@/lib/types";
 
-export interface MyInvitationRow extends PublicInvitation {
+export interface MyInvitationRow {
+  slug: string;
+  templateSlug: string;
   templateName: string;
+  groomName: string;
+  brideName: string;
+  date: string;
+  time?: string;
+  createdAt: string;
 }
 
 export function MyInvitationsList({ invitations }: { invitations: MyInvitationRow[] }) {
@@ -43,10 +49,10 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
           <article key={inv.slug} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
-                {inv.content.groomName} &amp; {inv.content.brideName}
+                {inv.groomName} &amp; {inv.brideName}
               </h2>
               <p className="mt-1 text-sm text-ink-2">
-                {inv.templateName} · {inv.content.date} {inv.content.time ? `· ${inv.content.time}` : ""}
+                {inv.templateName} · {inv.date} {inv.time ? `· ${inv.time}` : ""}
               </p>
               <p className="mt-1 text-xs text-ink-3">
                 {t.myInvitations.publishedAt} {new Date(inv.createdAt).toLocaleString(dateLocale)}
