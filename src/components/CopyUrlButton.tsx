@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useLocale } from "@/lib/i18n/context";
 import { Button } from "./ui";
 
-export function CopyUrlButton({ url, label = "Sao chép link thiệp" }: { url: string; label?: string }) {
+export function CopyUrlButton({ url, label }: { url: string; label?: string }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -25,7 +27,7 @@ export function CopyUrlButton({ url, label = "Sao chép link thiệp" }: { url: 
   return (
     <Button type="button" variant="outline" onClick={copy}>
       {copied ? <Check className="h-4 w-4 text-[#7A8F7D]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-      {copied ? "Đã sao chép!" : label}
+      {copied ? t.publicInvitation.copied : (label ?? t.publicInvitation.copyLink)}
     </Button>
   );
 }

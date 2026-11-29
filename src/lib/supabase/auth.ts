@@ -1,3 +1,6 @@
+import { getDictionary } from "../i18n/dictionaries";
+import type { Locale } from "../i18n/types";
+
 /**
  * Where to send the user after a successful OAuth login.
  * Only same-site relative paths are allowed — anything else
@@ -44,15 +47,16 @@ export function mapOAuthError(input: {
   return "oauth";
 }
 
-/** Vietnamese message for a login-page `?error=` value. */
-export function getLoginErrorMessage(error: string | null | undefined): string | null {
+/** Localized message for a login-page `?error=` value. */
+export function getLoginErrorMessage(error: string | null | undefined, locale: Locale = "vi"): string | null {
+  const { login } = getDictionary(locale);
   switch (error) {
     case "provider_not_enabled":
-      return "Đăng nhập Google chưa được bật trong Supabase của project này. Chủ project cần bật provider Google trong Supabase → Authentication → Sign-in Providers → Google, sau khi đã tạo OAuth Client ID trong Google Cloud Console (xem README mục “Đăng nhập Google”).";
+      return login.errProviderNotEnabled;
     case "access_denied":
-      return "Bạn đã hủy đăng nhập Google. Thử lại khi sẵn sàng nhé.";
+      return login.errAccessDenied;
     case "oauth":
-      return "Đăng nhập Google chưa hoàn tất. Có thể Google login chưa được cấu hình trong Supabase — xem hướng dẫn trong README mục “Đăng nhập Google”.";
+      return login.errOAuth;
     default:
       return null;
   }

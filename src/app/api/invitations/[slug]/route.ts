@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { getPublicInvitation } from "@/lib/publicStore";
+import { deletePublicInvitation, getPublicInvitation } from "@/lib/publicStore";
 
 export async function GET(
   _req: NextRequest,
@@ -71,9 +71,23 @@ export async function DELETE(
     .eq("slug", slug)
     .eq("user_id", user.id);
   if (error) {
+    const missingTable =
+      error.code === "PGRST205" ||
+      error.code === "42P01" ||
+      (error.message ?? "").includes("Could not find the table");
+    if (missingTable) {
+      const removed = deletePublicInvitation(slug, user.id);
+      if (!removed) {
+        return NextResponse.json({ error: "Không tìm thấy thiệp." }, { status: 404 });
+      }
+      return NextResponse.json({ ok: true });
+    }
     return NextResponse.json({ error: "Không thể xóa thiệp." }, { status: 500 });
   }
   if (!count) {
+    if (deletePublicInvitation(slug, user.id)) {
+      return NextResponse.json({ ok: true });
+    }
     return NextResponse.json({ error: "Không tìm thấy thiệp." }, { status: 404 });
   }
   return NextResponse.json({ ok: true });

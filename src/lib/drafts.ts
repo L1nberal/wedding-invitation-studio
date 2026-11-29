@@ -13,8 +13,8 @@ export function loadDrafts(): InvitationDraft[] {
   }
 }
 
-export function saveDraft(draft: InvitationDraft): void {
-  if (typeof window === "undefined") return;
+export function saveDraft(draft: InvitationDraft): boolean {
+  if (typeof window === "undefined") return false;
   const drafts = loadDrafts().filter((d) => d.id !== draft.id);
   drafts.unshift(draft);
   try {
@@ -22,8 +22,10 @@ export function saveDraft(draft: InvitationDraft): void {
       DRAFTS_STORAGE_KEY,
       JSON.stringify(drafts.slice(0, 20)),
     );
+    return true;
   } catch {
     // Storage full or unavailable — draft stays in memory only.
+    return false;
   }
 }
 

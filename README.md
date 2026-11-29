@@ -150,7 +150,8 @@ Wedly đã sẵn sàng tích hợp AdSense — **không hiển thị quảng cá
 
 ## Lưu ý về persistence (MVP)
 
-- **Bản nháp:** lưu trong `localStorage` của trình duyệt (`wedly:drafts`), tối đa 20 bản, tự động lưu sau mỗi lần sửa ~800ms.
+- **Bản nháp khi đã đăng nhập:** lưu vào bảng `drafts` trên Supabase theo `user_id` (migration 003, API `/api/drafts`), tự động lưu sau mỗi lần sửa ~800ms, hiển thị trong “Thiệp của tôi”. Mỗi tài khoản chỉ thấy bản nháp của mình.
+- **Bản nháp khi chưa đăng nhập:** lưu trong `localStorage` của trình duyệt (`wedly:drafts`), tối đa 20 bản. Bản nháp này không tự chuyển lên tài khoản khi đăng nhập sau.
 - **Thiệp đã xuất bản khi đã đăng nhập:** lưu vào Supabase với `user_id` của
   tài khoản (migration 002), xem/xóa tại `/thiep-cua-toi`. Khách chưa đăng nhập
   xuất bản với `user_id` NULL.

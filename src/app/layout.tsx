@@ -1,8 +1,27 @@
-import type { Metadata } from "next";
-import { Playfair_Display, Be_Vietnam_Pro } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+  Playfair_Display,
+  Be_Vietnam_Pro,
+  Dancing_Script,
+  Cormorant_Garamond,
+  Lora,
+  Prata,
+  Great_Vibes,
+  Quicksand,
+  EB_Garamond,
+  Crimson_Pro,
+  Noto_Serif_Display,
+  Spectral,
+  Fraunces,
+  Yeseva_One,
+  Trirong,
+  Gentium_Book_Plus,
+} from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { AdSenseScript } from "@/components/ads/AdSlot";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { LocaleProvider } from "@/lib/i18n/context";
+import { getServerI18n } from "@/lib/i18n/server";
+import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -18,42 +37,218 @@ const beVietnam = Be_Vietnam_Pro({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE_NAME} — Tạo thiệp cưới đẹp theo phong cách của riêng bạn`,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} — Tạo thiệp cưới đẹp theo phong cách của riêng bạn`,
-    description: SITE_DESCRIPTION,
-  },
+const dancingScript = Dancing_Script({
+  subsets: ["vietnamese", "latin"],
+  weight: ["500", "700"],
+  variable: "--font-dancing",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+const prata = Prata({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-prata",
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-great-vibes",
+  display: "swap",
+});
+
+const quicksand = Quicksand({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-quicksand",
+  display: "swap",
+});
+
+const ebGaramond = EB_Garamond({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-eb-garamond",
+  display: "swap",
+});
+
+const crimsonPro = Crimson_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-crimson-pro",
+  display: "swap",
+});
+
+const notoSerifDisplay = Noto_Serif_Display({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-serif-display",
+  display: "swap",
+});
+
+const spectral = Spectral({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-spectral",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const yesevaOne = Yeseva_One({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-yeseva-one",
+  display: "swap",
+});
+
+const trirong = Trirong({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-trirong",
+  display: "swap",
+});
+
+const gentiumBookPlus = Gentium_Book_Plus({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-gentium-book-plus",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: "#FAF7F0",
+  width: "device-width",
+  initialScale: 1,
 };
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getServerI18n();
+  const fullTitle = `${SITE_NAME} — ${t.common.siteTagline}`;
+  const ogLocale = locale === "en" ? "en_US" : "vi_VN";
+  const altLocale = locale === "en" ? "vi_VN" : "en_US";
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    title: {
+      default: fullTitle,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description: t.common.siteDescription,
+    keywords:
+      locale === "en"
+        ? [
+            "wedding invitation",
+            "online wedding invitation",
+            "wedding card maker",
+            "free wedding invitation templates",
+            "QR wedding invitation",
+            "Vietnamese wedding invitation",
+            "Wedly",
+          ]
+        : [
+            "thiệp cưới online",
+            "tạo thiệp cưới trực tuyến",
+            "mẫu thiệp cưới đẹp",
+            "thiệp cưới miễn phí",
+            "thiệp cưới mã QR",
+            "thiết kế thiệp cưới",
+            "Wedly",
+          ],
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    category: "wedding",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    openGraph: {
+      type: "website",
+      locale: ogLocale,
+      alternateLocale: [altLocale],
+      siteName: SITE_NAME,
+      url: SITE_URL,
+      title: fullTitle,
+      description: t.common.siteDescription,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: t.common.siteDescription,
+    },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { locale, t } = await getServerI18n();
+
   return (
-    <html lang="vi">
-      <body className={`${playfair.variable} ${beVietnam.variable} antialiased`}>
-        <AdSenseScript />
-        <SiteHeader />
-        <main className="min-h-[70vh]">{children}</main>
-        <SiteFooter />
+    <html lang={locale} data-scroll-behavior="smooth">
+      <body
+        className={`${playfair.variable} ${beVietnam.variable} ${dancingScript.variable} ${cormorant.variable} ${lora.variable} ${prata.variable} ${greatVibes.variable} ${quicksand.variable} ${ebGaramond.variable} ${crimsonPro.variable} ${notoSerifDisplay.variable} ${spectral.variable} ${fraunces.variable} ${yesevaOne.variable} ${trirong.variable} ${gentiumBookPlus.variable} antialiased`}
+      >
+        <LocaleProvider initialLocale={locale}>
+          <AdSenseScript />
+          <SiteHeader />
+          <main className="min-h-[70vh]">{children}</main>
+          <SiteFooter />
+        </LocaleProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: SITE_NAME,
-              url: SITE_URL,
-              description: SITE_DESCRIPTION,
-              inLanguage: "vi-VN",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  description: t.common.siteDescription,
+                  inLanguage: ["vi-VN", "en-US"],
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: `${SITE_URL.replace(/\/+$/, "")}/mau-thiep-cuoi?q={search_term_string}`,
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+                {
+                  "@type": "Organization",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  logo: `${SITE_URL.replace(/\/+$/, "")}/apple-icon`,
+                  email: "hello@wedly.vn",
+                },
+              ],
             }),
           }}
         />

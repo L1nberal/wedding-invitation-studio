@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/lib/i18n/context";
 import { getCountdownParts } from "@/lib/utils";
 import type { CountdownParts } from "@/lib/types";
 
 export function CountdownTimer({ targetIso }: { targetIso: string }) {
+  const { t } = useLocale();
   const [parts, setParts] = useState<CountdownParts>(() =>
     getCountdownParts(targetIso),
   );
@@ -19,20 +21,20 @@ export function CountdownTimer({ targetIso }: { targetIso: string }) {
   if (parts.passed) {
     return (
       <p className="text-center font-display text-xl italic text-[#40362F]">
-        Ngày trọng đại đã đến — chúc mừng hạnh phúc!
+        {t.publicInvitation.passedMessage}
       </p>
     );
   }
 
   const cells: Array<{ value: number; label: string }> = [
-    { value: parts.days, label: "Ngày" },
-    { value: parts.hours, label: "Giờ" },
-    { value: parts.minutes, label: "Phút" },
-    { value: parts.seconds, label: "Giây" },
+    { value: parts.days, label: t.publicInvitation.days },
+    { value: parts.hours, label: t.publicInvitation.hours },
+    { value: parts.minutes, label: t.publicInvitation.minutes },
+    { value: parts.seconds, label: t.publicInvitation.seconds },
   ];
 
   return (
-    <div className="flex items-stretch justify-center gap-3" role="timer" aria-label="Đếm ngược tới ngày cưới">
+    <div className="flex items-stretch justify-center gap-3" role="timer" aria-label={t.publicInvitation.countdownAria}>
       {cells.map((cell) => (
         <div
           key={cell.label}

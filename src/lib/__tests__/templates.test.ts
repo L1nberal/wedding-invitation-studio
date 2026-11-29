@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { TEMPLATES, getDefaultDesign, getPaletteSwatches, getTemplateBySlug, searchTemplates } from "../templates";
+import { TEMPLATES, getDefaultDesign, getPaletteSwatches, getTemplateBySlug, normalizeDesign, searchTemplates } from "../templates";
+import { CATEGORIES } from "../constants";
 
 describe("templates", () => {
-  it("has at least 18 templates", () => {
-    expect(TEMPLATES.length).toBeGreaterThanOrEqual(18);
-    expect(TEMPLATES.length).toBe(18);
+  it("has 28 templates", () => {
+    expect(TEMPLATES.length).toBe(28);
+  });
+
+  it("has 10 Vietnamese heritage templates, each with its own scene", () => {
+    const heritage = TEMPLATES.filter((t) => t.category === "Vietnamese Heritage");
+    expect(heritage).toHaveLength(10);
+    const scenes = new Set(heritage.map((t) => t.scene));
+    expect(scenes.size).toBe(10);
+    expect(scenes.has(undefined)).toBe(false);
+    expect(TEMPLATES.filter((t) => t.scene && t.category !== "Vietnamese Heritage")).toHaveLength(0);
   });
 
   it("has unique ids and slugs", () => {
@@ -14,9 +23,10 @@ describe("templates", () => {
     expect(slugs.size).toBe(TEMPLATES.length);
   });
 
-  it("covers all 7 categories", () => {
+  it("covers all 8 categories", () => {
     const categories = new Set(TEMPLATES.map((t) => t.category));
-    expect(categories.size).toBe(7);
+    expect(categories.size).toBe(8);
+    expect([...categories].sort()).toEqual([...CATEGORIES].sort());
   });
 
   it("every template has realistic default content", () => {
@@ -43,6 +53,27 @@ describe("templates", () => {
     expect(design.background).toBe(t.colors.background);
     expect(design.themeColor).toBe(t.colors.accent);
     expect(design.fontFamily).toBe("serif");
+    expect(design.headingFontFamily).toBe("serif");
+    expect(design.nameSize).toBe(36);
+    expect(design.textSize).toBe(11);
+    expect(design.hiddenElements).toEqual([]);
+  });
+
+  it("upgrades designs saved with the old sm/md/lg font size", () => {
+    const t = getTemplateBySlug("vang-kim-sang-trong");
+    if (!t) throw new Error("missing template");
+    const { themeColor, background, fontFamily, alignment, decorations } = getDefaultDesign(t);
+    const base = { themeColor, background, fontFamily, alignment, decorations };
+    const legacy = normalizeDesign({ ...base, fontSize: "lg" });
+    expect(legacy.headingFontFamily).toBe(fontFamily);
+    expect(legacy.nameSize).toBe(44);
+    expect(legacy.textSize).toBe(11);
+    expect(legacy.hiddenElements).toEqual([]);
+    expect("fontSize" in legacy).toBe(false);
+    expect(normalizeDesign({ ...base, fontSize: "sm" }).nameSize).toBe(30);
+    expect(normalizeDesign(base).nameSize).toBe(36);
+    const current = { ...getDefaultDesign(t), headingFontFamily: "great-vibes" as const, nameSize: 50, hiddenElements: ["brand" as const] };
+    expect(normalizeDesign(current)).toEqual(current);
   });
 
   it("every template has a distinct ornate design (pattern, frame, script, decorations)", () => {
@@ -53,7 +84,7 @@ describe("templates", () => {
       expect(t.frameStyle).toBeDefined();
       expect(t.scriptLine).toBeTruthy();
       signatures.add(
-        `${t.layout}|${t.pattern}|${t.frameStyle}|${t.scriptLine}|${[...t.decorations].sort().join(",")}`,
+        `${t.layout}|${t.pattern}|${t.frameStyle}|${t.scriptLine}|${t.scene ?? ""}|${[...t.decorations].sort().join(",")}`,
       );
     }
     // No two templates share the exact same ornate signature.
@@ -83,10 +114,9 @@ describe("templates", () => {
     expect(searchTemplates("zzz-khong-co")).toHaveLength(0);
   });
 
-  it("includes the 6 reference templates for Nhat Linh & Thuy Anh", () => {
+  it("includes the 5 reference templates with the shared sample couple", () => {
     for (const slug of [
       "cua-vom-hoa-baby",
-      "bau-troi-hanh-phuc",
       "do-ruou-vang",
       "ve-bay-hanh-phuc",
       "hoa-anh-dao",
@@ -94,7 +124,7 @@ describe("templates", () => {
     ]) {
       const t = getTemplateBySlug(slug);
       expect(t).toBeDefined();
-      expect(t?.defaultContent.groomName).toBe("Nhật Linh");
+      expect(t?.defaultContent.groomName).toBe("Đức Hoàng");
       expect(t?.defaultContent.brideName).toBe("Thúy Anh");
       expect(t?.defaultContent.date).toBe("2026-06-21");
       expect(t?.defaultContent.time).toBe("17:00");

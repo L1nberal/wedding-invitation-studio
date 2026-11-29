@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import {
   Check,
@@ -20,52 +20,170 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import type { Decoration, InvitationContent, InvitationDraft, Template } from "@/lib/types";
-import { getDefaultDesign } from "@/lib/templates";
-import { BACKGROUNDS, MAX_PHOTO_BYTES, THEME_COLORS } from "@/lib/constants";
+import type { CardElement, Decoration, FontFamily, InvitationContent, InvitationDraft, Template } from "@/lib/types";
+import { getDefaultDesign, normalizeDesign } from "@/lib/templates";
+import {
+  BACKGROUNDS,
+  DEFAULT_NAME_SIZE,
+  DEFAULT_TEXT_SIZE,
+  FONT_OPTIONS,
+  MAX_PHOTO_BYTES,
+  NAME_SIZE_RANGE,
+  TEXT_SIZE_RANGE,
+  THEME_COLORS,
+} from "@/lib/constants";
 import { invitationContentSchema } from "@/lib/validation";
 import { loadDraftById, saveDraft } from "@/lib/drafts";
+import { saveRemoteDraft } from "@/lib/draftApi";
+import { useLocale } from "@/lib/i18n/context";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
 import { QrCodeImage } from "@/components/QrCodeImage";
 import { Button, Field, Input, Label, Select, Textarea } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-const ALL_DECORATIONS: Array<{ value: Decoration; label: string }> = [
-  { value: "frame", label: "Khung viền" },
-  { value: "flourish", label: "Hoa góc" },
-  { value: "corner-bouquet", label: "Bó hoa góc" },
-  { value: "monogram", label: "Chữ monogram" },
-  { value: "song-hy", label: "Chữ Song Hỷ" },
-  { value: "hearts", label: "Trái tim" },
-  { value: "leaves", label: "Lá trang trí" },
-  { value: "arch", label: "Khung vòm" },
-  { value: "watercolor-wash", label: "Vệt màu nước" },
-  { value: "wax-seal", label: "Con dấu sáp" },
-  { value: "ribbon", label: "Ruy băng" },
-  { value: "filigree", label: "Hoa văn filigree" },
-  { value: "lace", label: "Viền ren" },
-  { value: "damask", label: "Gấm damask" },
-  { value: "gold-band", label: "Dải vàng kim" },
-  { value: "script-accent", label: "Dòng chữ script" },
-  { value: "baby-breath", label: "Hoa baby trắng" },
-  { value: "clouds", label: "Mây trời" },
-  { value: "barcode", label: "Mã vạch vé" },
-  { value: "sakura", label: "Hoa anh đào" },
-  { value: "line-art", label: "Hoa vẽ tay" },
+const ALL_DECORATIONS: readonly Decoration[] = [
+  "frame",
+  "flourish",
+  "corner-bouquet",
+  "monogram",
+  "song-hy",
+  "hearts",
+  "leaves",
+  "arch",
+  "watercolor-wash",
+  "wax-seal",
+  "ribbon",
+  "filigree",
+  "lace",
+  "damask",
+  "gold-band",
+  "script-accent",
+  "baby-breath",
+  "barcode",
+  "sakura",
+  "line-art",
 ];
+
+const CARD_ELEMENT_OPTIONS: Array<{ value: CardElement; appliesTo?: (t: Template) => boolean }> = [
+  { value: "title" },
+  { value: "invite-line" },
+  { value: "names" },
+  { value: "ampersand" },
+  { value: "photo" },
+  { value: "divider" },
+  { value: "date" },
+  { value: "reception" },
+  { value: "address" },
+  { value: "parents" },
+  { value: "notes" },
+  { value: "brand" },
+  { value: "scene", appliesTo: (t) => Boolean(t.scene) },
+  { value: "pattern", appliesTo: (t) => Boolean(t.pattern && t.pattern !== "none") },
+  { value: "texture" },
+  {
+    value: "layout-accent",
+    appliesTo: (t) => t.layout === "modern" || t.layout === "boarding-pass" || t.layout === "arch-window",
+  },
+];
+
+/** Number input that only commits values within range, so typing "4" on the way to "48" does not jump. */
+function SizeInput({
+  label,
+  value,
+  min,
+  max,
+  defaultValue,
+  defaultLabel,
+  sliderSuffix,
+  rangeFrom,
+  rangeTo,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  defaultValue: number;
+  defaultLabel: string;
+  sliderSuffix: string;
+  rangeFrom: string;
+  rangeTo: string;
+  onChange: (value: number) => void;
+}) {
+  const [text, setText] = useState(String(value));
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    setText(String(value));
+  }
+  const commit = (raw: string) => {
+    setText(raw);
+    const n = Number(raw);
+    if (raw.trim() !== "" && Number.isFinite(n) && n >= min && n <= max) onChange(n);
+  };
+  const inputId = useId();
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={inputId} className="text-sm font-medium text-[#40362F]">{label}</label>
+        {value !== defaultValue && (
+          <button type="button" onClick={() => onChange(defaultValue)} className="text-xs font-medium text-[#8A6D2B] hover:underline">
+            {defaultLabel} ({defaultValue}px)
+          </button>
+        )}
+      </div>
+      <div className="mt-1.5 flex items-center gap-3">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={1}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-label={`${label} ${sliderSuffix}`}
+          className="h-2 flex-1 cursor-pointer accent-[#40362F]"
+        />
+        <div className="relative w-20 shrink-0">
+          <Input
+            id={inputId}
+            type="number"
+            inputMode="numeric"
+            min={min}
+            max={max}
+            step={1}
+            value={text}
+            onChange={(e) => commit(e.target.value)}
+            onBlur={() => setText(String(value))}
+            className="pr-8 text-right"
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8A7B6C]">px</span>
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-[#8A7B6C]">{rangeFrom} {min} {rangeTo} {max}px.</p>
+    </div>
+  );
+}
 
 interface EditorProps {
   template: Template;
   initialDraft?: InvitationDraft;
-  /** True when the user is logged in — published invitations are then saved to their account. */
+  /** True when the user is logged in — drafts and published invitations are then saved to their account. */
   isLoggedIn?: boolean;
 }
 
 type Tab = "edit" | "preview";
 
+function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback;
+}
+
 export function InvitationEditor({ template, initialDraft, isLoggedIn = false }: EditorProps) {
+  const { locale, t } = useLocale();
+  const ed = t.editor;
+  const timeLocale = locale === "en" ? "en-US" : "vi-VN";
   const [draft, setDraft] = useState<InvitationDraft>(() => {
-    if (initialDraft) return initialDraft;
+    if (initialDraft) return { ...initialDraft, design: normalizeDesign(initialDraft.design) };
     return {
       id: crypto.randomUUID(),
       templateSlug: template.slug,
@@ -78,6 +196,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   const [future, setFuture] = useState<InvitationDraft[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [justSavedDraft, setJustSavedDraft] = useState(false);
+  const [draftError, setDraftError] = useState("");
   const [tab, setTab] = useState<Tab>("edit");
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const [photoError, setPhotoError] = useState<string>("");
@@ -89,14 +209,49 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   const previewRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Autosave (debounced) to localStorage.
+  // Snapshot of the draft as it was opened. Autosave skips it, so merely
+  // opening the editor does not create an empty draft.
+  const [pristineJson] = useState(() => JSON.stringify(draft));
+
+  // Logged-in users keep drafts in their account; guests keep them in this browser only.
+  const persistDraft = useCallback(
+    async (next: InvitationDraft) => {
+      if (isLoggedIn) {
+        await saveRemoteDraft(next);
+        return;
+      }
+      if (!saveDraft(next)) {
+        throw new Error(ed.localStorageError);
+      }
+    },
+    [isLoggedIn, ed.localStorageError],
+  );
+
+  // Autosave (debounced), only once the user has changed something.
   useEffect(() => {
+    if (JSON.stringify(draft) === pristineJson) return;
     const id = setTimeout(() => {
-      saveDraft(draft);
-      setSavedAt(new Date().toLocaleTimeString("vi-VN"));
+      persistDraft(draft)
+        .then(() => {
+          setDraftError("");
+          setSavedAt(new Date().toLocaleTimeString(timeLocale));
+        })
+        .catch((err: unknown) => setDraftError(errorMessage(err, ed.saveDraftFallbackError)));
     }, 800);
     return () => clearTimeout(id);
-  }, [draft]);
+  }, [draft, pristineJson, persistDraft, timeLocale, ed.saveDraftFallbackError]);
+
+  const saveDraftNow = useCallback(async () => {
+    try {
+      await persistDraft({ ...draft, updatedAt: new Date().toISOString() });
+      setDraftError("");
+      setSavedAt(new Date().toLocaleTimeString(timeLocale));
+      setJustSavedDraft(true);
+      setTimeout(() => setJustSavedDraft(false), 2500);
+    } catch (err) {
+      setDraftError(errorMessage(err, ed.saveDraftFallbackError));
+    }
+  }, [draft, persistDraft, timeLocale, ed.saveDraftFallbackError]);
 
   const applyDraft = useCallback((next: InvitationDraft) => {
     setPast((p) => [...p.slice(-49), draft]);
@@ -168,11 +323,11 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       setPhotoError("");
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        setPhotoError("Vui lòng chọn một tệp ảnh (JPG, PNG, WebP…).");
+        setPhotoError(ed.photoInvalidType);
         return;
       }
       if (file.size > MAX_PHOTO_BYTES) {
-        setPhotoError("Ảnh quá lớn — vui lòng chọn ảnh dưới 5 MB.");
+        setPhotoError(ed.photoTooLarge);
         return;
       }
       const reader = new FileReader();
@@ -181,7 +336,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       };
       reader.readAsDataURL(file);
     },
-    [updateContent],
+    [updateContent, ed.photoInvalidType, ed.photoTooLarge],
   );
 
   const exportPng = useCallback(async () => {
@@ -189,7 +344,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     if (!node) return;
     setExporting(true);
     try {
-      const dataUrl = await toPng(node, { pixelRatio: 3, cacheBust: true });
+      // The preview shrinks on short screens; keep the exported image at least 1080px wide.
+      const dataUrl = await toPng(node, { pixelRatio: Math.max(3, 1080 / (node.offsetWidth || 360)), cacheBust: true });
       const a = document.createElement("a");
       a.href = dataUrl;
       a.download = `thiep-cuoi-${draft.content.groomName || "chu-re"}-${draft.content.brideName || "co-dau"}.png`;
@@ -221,7 +377,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
         const message =
           body && typeof body === "object" && "error" in body
             ? String((body as { error: unknown }).error)
-            : "Không thể xuất bản thiệp. Vui lòng thử lại.";
+            : ed.publishErrorFallback;
         setPublishError(message);
         return;
       }
@@ -231,11 +387,11 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
           : "";
       setPublishedUrl(url);
     } catch {
-      setPublishError("Không thể kết nối máy chủ. Vui lòng thử lại.");
+      setPublishError(ed.networkError);
     } finally {
       setPublishing(false);
     }
-  }, [draft, validate]);
+  }, [draft, validate, ed.publishErrorFallback, ed.networkError]);
 
   const copyUrl = useCallback(async () => {
     if (!publishedUrl) return;
@@ -254,25 +410,27 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   }, [publishedUrl]);
 
   const { content, design } = draft;
+  const bodyFontFamily = (FONT_OPTIONS.find((f) => f.value === design.fontFamily) ?? FONT_OPTIONS[0]).family;
+  const headingFontFamily = (FONT_OPTIONS.find((f) => f.value === design.headingFontFamily) ?? FONT_OPTIONS[0]).family;
 
   const controls = (
     <div className="space-y-6">
       {/* Couple */}
       <section aria-labelledby="sec-couple">
-        <h2 id="sec-couple" className="font-display text-lg font-bold text-[#40362F]">Cô dâu &amp; chú rể</h2>
+        <h2 id="sec-couple" className="font-display text-lg font-bold text-[#40362F]">{ed.secCouple}</h2>
         <div className="mt-3 space-y-4">
-          <Field label="Tên chú rể *" error={errors.groomName}>
-            <Input value={content.groomName} onChange={(e) => updateContent({ groomName: e.target.value })} placeholder="Ví dụ: Minh Quân" />
+          <Field label={ed.groomName} error={errors.groomName}>
+            <Input value={content.groomName} onChange={(e) => updateContent({ groomName: e.target.value })} placeholder={ed.groomPlaceholder} />
           </Field>
-          <Field label="Tên cô dâu *" error={errors.brideName}>
-            <Input value={content.brideName} onChange={(e) => updateContent({ brideName: e.target.value })} placeholder="Ví dụ: Thu Hà" />
+          <Field label={ed.brideName} error={errors.brideName}>
+            <Input value={content.brideName} onChange={(e) => updateContent({ brideName: e.target.value })} placeholder={ed.bridePlaceholder} />
           </Field>
           <div>
-            <Label>Ảnh cưới của hai bạn</Label>
+            <Label>{ed.couplePhoto}</Label>
             <div className="mt-1.5 flex items-center gap-3">
               {content.photoDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={content.photoDataUrl} alt="Ảnh cưới đã tải lên" className="h-16 w-16 rounded-xl object-cover" />
+                <img src={content.photoDataUrl} alt={ed.uploadedPhotoAlt} className="h-16 w-16 rounded-xl object-cover" />
               ) : (
                 <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#F1EAD9] text-[#8A7B6C]">
                   <ImagePlus className="h-6 w-6" aria-hidden />
@@ -280,11 +438,11 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
               )}
               <div className="flex flex-col gap-1.5">
                 <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
-                  <ImagePlus className="h-4 w-4" aria-hidden /> Tải ảnh lên
+                  <ImagePlus className="h-4 w-4" aria-hidden /> {ed.uploadPhoto}
                 </Button>
                 {content.photoDataUrl && (
                   <Button type="button" variant="ghost" onClick={() => updateContent({ photoDataUrl: "" })}>
-                    <X className="h-4 w-4" aria-hidden /> Gỡ ảnh
+                    <X className="h-4 w-4" aria-hidden /> {ed.removePhoto}
                   </Button>
                 )}
               </div>
@@ -294,117 +452,162 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                 accept="image/*"
                 className="hidden"
                 onChange={(e) => handlePhoto(e.target.files?.[0])}
-                aria-label="Chọn ảnh cưới"
+                aria-label={ed.choosePhotoAria}
               />
             </div>
             {photoError && <p className="mt-1 text-xs text-[#9B2C2C]">{photoError}</p>}
-            <p className="mt-1 text-xs text-[#8A7B6C]">Ảnh JPG/PNG/WebP, tối đa 5 MB. Ảnh chỉ lưu trong bản nháp của bạn.</p>
+            <p className="mt-1 text-xs text-[#8A7B6C]">{ed.photoHint}</p>
           </div>
         </div>
       </section>
 
       {/* Wedding info */}
       <section aria-labelledby="sec-wedding">
-        <h2 id="sec-wedding" className="font-display text-lg font-bold text-[#40362F]">Thông tin lễ cưới</h2>
+        <h2 id="sec-wedding" className="font-display text-lg font-bold text-[#40362F]">{ed.secWedding}</h2>
         <div className="mt-3 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Ngày cưới *" error={errors.date}>
+            <Field label={ed.dateLabel} error={errors.date}>
               <Input type="date" value={content.date} onChange={(e) => updateContent({ date: e.target.value })} />
             </Field>
-            <Field label="Giờ *" error={errors.time}>
+            <Field label={ed.timeLabel} error={errors.time}>
               <Input type="time" value={content.time} onChange={(e) => updateContent({ time: e.target.value })} />
             </Field>
           </div>
-          <Field label="Địa điểm lễ cưới *" error={errors.ceremonyLocation}>
-            <Input value={content.ceremonyLocation} onChange={(e) => updateContent({ ceremonyLocation: e.target.value })} placeholder="Ví dụ: Nhà thờ Lớn Hà Nội" />
+          <Field label={ed.ceremonyLabel} error={errors.ceremonyLocation}>
+            <Input value={content.ceremonyLocation} onChange={(e) => updateContent({ ceremonyLocation: e.target.value })} placeholder={ed.ceremonyPlaceholder} />
           </Field>
-          <Field label="Địa điểm tiệc cưới">
-            <Input value={content.receptionLocation} onChange={(e) => updateContent({ receptionLocation: e.target.value })} placeholder="Ví dụ: Trung tâm tiệc cưới Trống Đồng" />
+          <Field label={ed.receptionLabel}>
+            <Input value={content.receptionLocation} onChange={(e) => updateContent({ receptionLocation: e.target.value })} placeholder={ed.receptionPlaceholder} />
           </Field>
-          <Field label="Địa chỉ">
-            <Input value={content.address} onChange={(e) => updateContent({ address: e.target.value })} placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" />
+          <Field label={ed.addressLabel}>
+            <Input value={content.address} onChange={(e) => updateContent({ address: e.target.value })} placeholder={ed.addressPlaceholder} />
           </Field>
-          <Field label="Lời nhắn thêm">
-            <Textarea value={content.notes} onChange={(e) => updateContent({ notes: e.target.value })} placeholder="Ví dụ: Sự hiện diện của quý khách là niềm vinh hạnh…" />
+          <Field label={ed.mapUrlLabel} error={errors.mapUrl}>
+            <Input value={content.mapUrl} onChange={(e) => updateContent({ mapUrl: e.target.value })} placeholder={ed.mapUrlPlaceholder} inputMode="url" />
+          </Field>
+          <Field label={ed.notesLabel}>
+            <Textarea value={content.notes} onChange={(e) => updateContent({ notes: e.target.value })} placeholder={ed.notesPlaceholder} />
           </Field>
         </div>
       </section>
 
       {/* Family */}
       <section aria-labelledby="sec-family">
-        <h2 id="sec-family" className="font-display text-lg font-bold text-[#40362F]">Gia đình hai bên</h2>
+        <h2 id="sec-family" className="font-display text-lg font-bold text-[#40362F]">{ed.secFamily}</h2>
         <div className="mt-3 space-y-4">
-          <Field label="Song thân nhà trai">
-            <Input value={content.groomParents} onChange={(e) => updateContent({ groomParents: e.target.value })} placeholder="Ông … & Bà …" />
+          <Field label={ed.groomParents}>
+            <Input value={content.groomParents} onChange={(e) => updateContent({ groomParents: e.target.value })} placeholder={ed.parentsPlaceholder} />
           </Field>
-          <Field label="Song thân nhà gái">
-            <Input value={content.brideParents} onChange={(e) => updateContent({ brideParents: e.target.value })} placeholder="Ông … & Bà …" />
+          <Field label={ed.brideParents}>
+            <Input value={content.brideParents} onChange={(e) => updateContent({ brideParents: e.target.value })} placeholder={ed.parentsPlaceholder} />
           </Field>
         </div>
       </section>
 
       {/* Design */}
       <section aria-labelledby="sec-design">
-        <h2 id="sec-design" className="font-display text-lg font-bold text-[#40362F]">Thiết kế</h2>
+        <h2 id="sec-design" className="font-display text-lg font-bold text-[#40362F]">{ed.secDesign}</h2>
         <div className="mt-3 space-y-4">
           <div>
-            <Label>Màu chủ đạo</Label>
-            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Chọn màu chủ đạo">
-              {THEME_COLORS.map((c) => (
-                <button
-                  key={c.value}
-                  type="button"
-                  title={c.label}
-                  aria-label={`Màu chủ đạo: ${c.label}`}
-                  aria-pressed={design.themeColor === c.value}
-                  onClick={() => updateDesign({ themeColor: c.value })}
-                  className={cn(
-                    "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
-                    design.themeColor === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
-                  )}
-                  style={{ backgroundColor: c.value }}
-                />
-              ))}
+            <Label>{ed.themeColor}</Label>
+            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label={ed.themeColorAria}>
+              {THEME_COLORS.map((c) => {
+                const name = ed.themeColorNames[c.value] ?? c.label;
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    title={name}
+                    aria-label={`${ed.themeColorPrefix} ${name}`}
+                    aria-pressed={design.themeColor === c.value}
+                    onClick={() => updateDesign({ themeColor: c.value })}
+                    className={cn(
+                      "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
+                      design.themeColor === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
+                    )}
+                    style={{ backgroundColor: c.value }}
+                  />
+                );
+              })}
             </div>
           </div>
           <div>
-            <Label>Màu nền thiệp</Label>
-            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Chọn màu nền thiệp">
-              {BACKGROUNDS.map((c) => (
-                <button
-                  key={c.value}
-                  type="button"
-                  title={c.label}
-                  aria-label={`Màu nền: ${c.label}`}
-                  aria-pressed={design.background === c.value}
-                  onClick={() => updateDesign({ background: c.value })}
-                  className={cn(
-                    "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
-                    design.background === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
-                  )}
-                  style={{ backgroundColor: c.value }}
-                />
-              ))}
+            <Label>{ed.backgroundColor}</Label>
+            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label={ed.backgroundColorAria}>
+              {BACKGROUNDS.map((c) => {
+                const name = ed.backgroundNames[c.value] ?? c.label;
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    title={name}
+                    aria-label={`${ed.backgroundColorPrefix} ${name}`}
+                    aria-pressed={design.background === c.value}
+                    onClick={() => updateDesign({ background: c.value })}
+                    className={cn(
+                      "h-9 w-9 rounded-full border-2 transition-transform hover:scale-110",
+                      design.background === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
+                    )}
+                    style={{ backgroundColor: c.value }}
+                  />
+                );
+              })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Phông chữ">
-              <Select value={design.fontFamily} onChange={(e) => updateDesign({ fontFamily: e.target.value as "serif" | "sans" })}>
-                <option value="serif">Serif cổ điển</option>
-                <option value="sans">Sans hiện đại</option>
-              </Select>
-            </Field>
-            <Field label="Cỡ chữ tên">
-              <Select value={design.fontSize} onChange={(e) => updateDesign({ fontSize: e.target.value as "sm" | "md" | "lg" })}>
-                <option value="sm">Nhỏ</option>
-                <option value="md">Vừa</option>
-                <option value="lg">Lớn</option>
-              </Select>
-            </Field>
-          </div>
+          <Field label={ed.fontLabel}>
+            <Select aria-label={ed.fontAria} value={design.fontFamily} onChange={(e) => updateDesign({ fontFamily: e.target.value as FontFamily })}>
+              {FONT_OPTIONS.map((f) => (
+                <option key={f.value} value={f.value} style={{ fontFamily: f.family }}>
+                  {f.label} — {ed.fontTags[f.value]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={ed.headingFontLabel}>
+            <Select aria-label={ed.headingFontAria} value={design.headingFontFamily} onChange={(e) => updateDesign({ headingFontFamily: e.target.value as FontFamily })}>
+              {FONT_OPTIONS.map((f) => (
+                <option key={f.value} value={f.value} style={{ fontFamily: f.family }}>
+                  {f.label} — {ed.fontTags[f.value]}
+                </option>
+              ))}
+            </Select>
+            <div className="mt-2 rounded-xl bg-[#FAF7F0] px-3 py-2.5 text-center ring-1 ring-[#EDE4D3]" aria-hidden>
+              <p className="truncate text-lg text-[#40362F]" style={{ fontFamily: bodyFontFamily }}>
+                <span style={{ fontFamily: headingFontFamily }}>{content.groomName || t.card.groomFallback}</span> &amp;{" "}
+                <span style={{ fontFamily: headingFontFamily }}>{content.brideName || t.card.brideFallback}</span>
+              </p>
+              <p className="mt-0.5 truncate text-xs text-[#6B5B4E]" style={{ fontFamily: bodyFontFamily }}>
+                {ed.fontPairPreviewSubtitle}
+              </p>
+            </div>
+          </Field>
+          <SizeInput
+            label={ed.nameSizeLabel}
+            value={design.nameSize}
+            min={NAME_SIZE_RANGE.min}
+            max={NAME_SIZE_RANGE.max}
+            defaultValue={DEFAULT_NAME_SIZE}
+            defaultLabel={ed.defaultSizePrefix}
+            sliderSuffix={ed.sliderSuffix}
+            rangeFrom={ed.sizeRangeFrom}
+            rangeTo={ed.sizeRangeTo}
+            onChange={(nameSize) => updateDesign({ nameSize })}
+          />
+          <SizeInput
+            label={ed.textSizeLabel}
+            value={design.textSize}
+            min={TEXT_SIZE_RANGE.min}
+            max={TEXT_SIZE_RANGE.max}
+            defaultValue={DEFAULT_TEXT_SIZE}
+            defaultLabel={ed.defaultSizePrefix}
+            sliderSuffix={ed.sliderSuffix}
+            rangeFrom={ed.sizeRangeFrom}
+            rangeTo={ed.sizeRangeTo}
+            onChange={(textSize) => updateDesign({ textSize })}
+          />
           <div>
-            <Label>Căn lề văn bản</Label>
-            <div className="mt-1.5 flex gap-2" role="group" aria-label="Căn lề văn bản">
+            <Label>{ed.alignmentLabel}</Label>
+            <div className="mt-1.5 flex gap-2" role="group" aria-label={ed.alignmentLabel}>
               {(["left", "center", "right"] as const).map((a) => (
                 <button
                   key={a}
@@ -416,26 +619,26 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     design.alignment === a ? "border-[#40362F] bg-[#40362F] text-[#FAF7F0]" : "border-[#E5DCC8] bg-white text-[#40362F]",
                   )}
                 >
-                  {a === "left" ? "Trái" : a === "center" ? "Giữa" : "Phải"}
+                  {a === "left" ? ed.alignLeft : a === "center" ? ed.alignCenter : ed.alignRight}
                 </button>
               ))}
             </div>
           </div>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-[#40362F]">Họa tiết trang trí</legend>
+            <legend className="mb-1.5 text-sm font-medium text-[#40362F]">{ed.decorationsLabel}</legend>
             <div className="flex flex-wrap gap-2">
               {ALL_DECORATIONS.map((d) => {
-                const active = design.decorations.includes(d.value);
+                const active = design.decorations.includes(d);
                 return (
                   <button
-                    key={d.value}
+                    key={d}
                     type="button"
                     aria-pressed={active}
                     onClick={() =>
                       updateDesign({
                         decorations: active
-                          ? design.decorations.filter((x) => x !== d.value)
-                          : [...design.decorations, d.value],
+                          ? design.decorations.filter((x) => x !== d)
+                          : [...design.decorations, d],
                       })
                     }
                     className={cn(
@@ -443,7 +646,36 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                       active ? "bg-[#D6BD91] text-[#40362F]" : "bg-white text-[#6B5B4E] ring-1 ring-[#E5DCC8]",
                     )}
                   >
-                    {d.label}
+                    {ed.decorations[d]}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-[#40362F]">{ed.elementsLabel}</legend>
+            <p className="mb-2 text-xs text-[#8A7B6C]">{ed.elementsHint}</p>
+            <div className="flex flex-wrap gap-2">
+              {CARD_ELEMENT_OPTIONS.filter((el) => !el.appliesTo || el.appliesTo(template)).map((el) => {
+                const visible = !design.hiddenElements.includes(el.value);
+                return (
+                  <button
+                    key={el.value}
+                    type="button"
+                    aria-pressed={visible}
+                    onClick={() =>
+                      updateDesign({
+                        hiddenElements: visible
+                          ? [...design.hiddenElements, el.value]
+                          : design.hiddenElements.filter((x) => x !== el.value),
+                      })
+                    }
+                    className={cn(
+                      "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                      visible ? "bg-[#D6BD91] text-[#40362F]" : "bg-white text-[#8A7B6C] line-through ring-1 ring-[#E5DCC8]",
+                    )}
+                  >
+                    {ed.cardElements[el.value]}
                   </button>
                 );
               })}
@@ -456,7 +688,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
   const preview = (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex items-center gap-2" role="group" aria-label="Chế độ xem trước">
+      <div className="flex items-center gap-2" role="group" aria-label={ed.previewModeAria}>
         <button
           type="button"
           onClick={() => setPreviewMode("desktop")}
@@ -466,7 +698,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             previewMode === "desktop" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
           )}
         >
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> Máy tính
+          <Monitor className="h-3.5 w-3.5" aria-hidden /> {ed.desktop}
         </button>
         <button
           type="button"
@@ -477,17 +709,24 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             previewMode === "mobile" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
           )}
         >
-          <Smartphone className="h-3.5 w-3.5" aria-hidden /> Điện thoại
+          <Smartphone className="h-3.5 w-3.5" aria-hidden /> {ed.mobile}
         </button>
       </div>
-      <div ref={previewRef} className={cn("w-full", previewMode === "mobile" ? "max-w-[360px]" : "max-w-[520px]")}>
+      {/* On desktop the card shrinks so its 3:4 height fits next to the sticky panel chrome. */}
+      <div
+        ref={previewRef}
+        className={cn(
+          "w-full",
+          previewMode === "mobile"
+            ? "max-w-[360px] lg:max-w-[min(360px,max(240px,calc((100vh_-_250px)*0.75)))]"
+            : "max-w-[520px] lg:max-w-[min(520px,max(240px,calc((100vh_-_250px)*0.75)))]",
+        )}
+      >
         <div data-invitation-card>
-          <InvitationCard template={template} content={content} design={design} />
+          <InvitationCard template={template} content={content} design={design} locale={locale} />
         </div>
       </div>
-      <p className="text-center text-xs text-[#8A7B6C]">
-        Xem trước trực tiếp — mọi thay đổi bên trái cập nhật ngay tại đây.
-      </p>
+      <p className="text-center text-xs text-[#8A7B6C]">{ed.livePreviewHint}</p>
     </div>
   );
 
@@ -497,54 +736,60 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#40362F] sm:text-3xl">
-            Thiết kế thiệp cưới
+            {ed.pageTitle}
           </h1>
           <p className="mt-1 text-sm text-[#6B5B4E]">
-            Mẫu: <span className="font-medium text-[#40362F]">{template.name}</span>
-            {savedAt ? <span className="text-[#8A7B6C]"> • Đã tự động lưu nháp lúc {savedAt}</span> : null}
+            {ed.templateLabel} <span className="font-medium text-[#40362F]">{template.name}</span>
+            {savedAt ? <span className="text-[#8A7B6C]"> • {ed.autosavedAt} {savedAt}</span> : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={undo} disabled={past.length === 0} aria-label="Hoàn tác">
+          <Button type="button" variant="outline" onClick={undo} disabled={past.length === 0} aria-label={ed.undo} className="px-3 py-2 sm:px-3.5 sm:py-2.5">
             <Undo2 className="h-4 w-4" aria-hidden />
           </Button>
-          <Button type="button" variant="outline" onClick={redo} disabled={future.length === 0} aria-label="Làm lại">
+          <Button type="button" variant="outline" onClick={redo} disabled={future.length === 0} aria-label={ed.redo} className="px-3 py-2 sm:px-3.5 sm:py-2.5">
             <Redo2 className="h-4 w-4" aria-hidden />
           </Button>
-          <Button type="button" variant="outline" onClick={resetToTemplate}>
-            <RotateCcw className="h-4 w-4" aria-hidden /> Đặt lại mẫu
+          <Button type="button" variant="outline" onClick={resetToTemplate} className="px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm">
+            <RotateCcw className="h-4 w-4" aria-hidden /> {ed.reset}
           </Button>
           <Button
             type="button"
             variant="outline"
-            onClick={() => {
-              saveDraft(draft);
-              setSavedAt(new Date().toLocaleTimeString("vi-VN"));
-            }}
+            className="px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm"
+            onClick={saveDraftNow}
           >
-            <Save className="h-4 w-4" aria-hidden /> Lưu nháp
+            {justSavedDraft ? (
+              <>
+                <Check className="h-4 w-4 text-[#5C7A5E]" aria-hidden /> {ed.draftSaved}
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" aria-hidden /> {ed.saveDraft}
+              </>
+            )}
           </Button>
-          <Button type="button" variant="outline" onClick={exportPng} disabled={exporting}>
+          <Button type="button" variant="outline" onClick={exportPng} disabled={exporting} className="px-3.5 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm">
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-            Xuất PNG
+            {ed.exportPng}
           </Button>
-          <Button type="button" variant="secondary" onClick={publish} disabled={publishing}>
+          <Button type="button" variant="secondary" onClick={publish} disabled={publishing} className="w-full px-4 py-2.5 text-sm sm:w-auto sm:px-5">
             {publishing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
-            Xuất bản &amp; chia sẻ
+            {ed.publish}
           </Button>
         </div>
       </div>
 
-      {publishError && (
+      {(publishError || draftError) && (
         <p className="mt-4 rounded-xl border border-[#E5B4B4] bg-[#FDF0F0] px-4 py-3 text-sm text-[#9B2C2C]" role="alert">
-          {publishError}
+          {publishError || draftError}
         </p>
       )}
 
       {publishedUrl && (
         <div className="mt-4 rounded-2xl border border-[#D6BD91] bg-white p-5 shadow-sm" role="status">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#40362F]">
-            <Check className="h-5 w-5 text-[#7A8F7D]" aria-hidden /> Thiệp của bạn đã xuất bản!
+            <Check className="h-5 w-5 text-[#7A8F7D]" aria-hidden /> {ed.publishedTitle}
           </h2>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <Link2 className="h-4 w-4 text-[#8A7B6C]" aria-hidden />
@@ -556,7 +801,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             <QrCodeImage url={publishedUrl} />
             <div className="flex flex-col gap-2">
               <Button type="button" onClick={copyUrl}>
-                <Copy className="h-4 w-4" aria-hidden /> {copied ? "Đã sao chép!" : "Sao chép link"}
+                <Copy className="h-4 w-4" aria-hidden /> {copied ? ed.copied : ed.copyLink}
               </Button>
               <a
                 href={publishedUrl}
@@ -564,48 +809,51 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D6BD91] px-5 py-2.5 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
               >
-                <Eye className="h-4 w-4" aria-hidden /> Xem thiệp công khai
+                <Eye className="h-4 w-4" aria-hidden /> {ed.viewPublic}
               </a>
-              <p className="max-w-xs text-xs text-[#8A7B6C]">
-                Bất kỳ ai có link hoặc quét mã QR đều xem được thiệp — không cần đăng nhập.
-              </p>
+              <p className="max-w-xs text-xs text-[#8A7B6C]">{ed.publicHint}</p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Mobile tabs */}
-      <div className="mt-6 flex gap-2 lg:hidden" role="tablist" aria-label="Chuyển đổi chỉnh sửa và xem trước">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "edit"}
-          onClick={() => setTab("edit")}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium",
-            tab === "edit" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
-          )}
-        >
-          <Pencil className="h-4 w-4" aria-hidden /> Chỉnh sửa
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "preview"}
-          onClick={() => setTab("preview")}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium",
-            tab === "preview" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
-          )}
-        >
-          <Eye className="h-4 w-4" aria-hidden /> Xem trước
-        </button>
+      {/* Mobile tabs (sticky below header for quick edit/preview switching) */}
+      <div className="sticky top-16 z-30 -mx-4 mt-5 border-b border-[#EDE4D3] bg-[#FAF7F0]/95 px-4 py-2.5 backdrop-blur lg:hidden" role="tablist" aria-label={ed.tabSwitchAria}>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "edit"}
+            onClick={() => setTab("edit")}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium transition-colors",
+              tab === "edit" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+            )}
+          >
+            <Pencil className="h-4 w-4" aria-hidden /> {ed.tabEdit}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "preview"}
+            onClick={() => setTab("preview")}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium transition-colors",
+              tab === "preview" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+            )}
+          >
+            <Eye className="h-4 w-4" aria-hidden /> {ed.tabPreview}
+          </button>
+        </div>
       </div>
 
       {/* Desktop layout */}
       <div className="mt-6 hidden gap-8 lg:grid lg:grid-cols-[380px_1fr]">
         <div className="rounded-2xl border border-[#EDE4D3] bg-white p-6 shadow-sm">{controls}</div>
-        <div className="rounded-2xl border border-[#EDE4D3] bg-[#F1EAD9]/50 p-6">{preview}</div>
+        {/* Stays in view while the long controls column scrolls; scrolls internally if the viewport is short. */}
+        <div className="sticky top-20 max-h-[calc(100vh-6rem)] self-start overflow-y-auto rounded-2xl border border-[#EDE4D3] bg-[#F1EAD9]/50 p-6">
+          {preview}
+        </div>
       </div>
 
       {/* Mobile layout */}
@@ -618,16 +866,16 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       </div>
 
       <p className="mt-6 text-center text-xs text-[#8A7B6C]">
-        Bản nháp được lưu tự động trên trình duyệt này. Ấn “Xuất bản &amp; chia sẻ” để tạo link công khai cho thiệp.
+        {ed.footerGuestHint}
         {isLoggedIn ? (
-          <> Thiệp xuất bản sẽ được lưu vào tài khoản của bạn — xem lại tại “Thiệp của tôi”.</>
+          <> {ed.footerLoggedInHint}</>
         ) : (
           <>
             {" "}
             <a href="/dang-nhap" className="font-medium text-[#40362F] underline underline-offset-2">
-              Đăng nhập
+              {ed.footerSignInLink}
             </a>{" "}
-            để lưu thiệp vào tài khoản và mở lại trên thiết bị khác.
+            {ed.footerSignInSuffix}
           </>
         )}
       </p>

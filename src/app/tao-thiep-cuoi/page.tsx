@@ -1,32 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InvitationEditor } from "@/components/editor/InvitationEditor";
+import { getServerI18n } from "@/lib/i18n/server";
 import { TEMPLATES, getTemplateBySlug } from "@/lib/templates";
 import { getCurrentUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
-  title: "Tạo thiệp cưới | Wedly",
-  description:
-    "Thiết kế thiệp cưới trực tuyến: đổi tên, ngày cưới, địa điểm, tải ảnh, chọn màu sắc và xuất PNG hoặc chia sẻ bằng link.",
-  alternates: { canonical: "/tao-thiep-cuoi" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.editor.pageTitle,
+    description: t.common.siteDescription,
+    alternates: { canonical: "/tao-thiep-cuoi" },
+  };
+}
 
 export default async function CreateInvitationPage({
   searchParams,
 }: {
   searchParams: Promise<{ template?: string }>;
 }) {
-  const { template: templateSlug } = await searchParams;
+  const [{ template: templateSlug }, user, { t }] = await Promise.all([
+    searchParams,
+    getCurrentUser(),
+    getServerI18n(),
+  ]);
   const template = (templateSlug ? getTemplateBySlug(templateSlug) : undefined) ?? TEMPLATES[0];
-  const user = await getCurrentUser();
 
   return (
     <div>
       {templateSlug && !getTemplateBySlug(templateSlug) && (
         <p className="mx-auto mt-4 max-w-7xl px-4 text-sm text-[#9B2C2C] sm:px-6" role="alert">
-          Không tìm thấy mẫu “{templateSlug}” — đang dùng mẫu mặc định.{" "}
+          {t.editor.templateFallbackNoticeStart} “{templateSlug}” {t.editor.templateFallbackNoticeEnd}{" "}
           <Link href="/mau-thiep-cuoi" className="font-medium underline">
-            Chọn mẫu khác
+            {t.editor.chooseAnotherTemplate}
           </Link>
         </p>
       )}

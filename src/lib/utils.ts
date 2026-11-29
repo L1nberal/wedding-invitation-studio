@@ -31,16 +31,20 @@ export function generatePublicSlug(groomName: string, brideName: string, date: s
   return `${base}-${randomSuffix()}`;
 }
 
-export function formatDateVi(dateIso: string): string {
+export function formatDate(dateIso: string, locale: "vi" | "en" = "vi"): string {
   if (!dateIso) return "";
   const d = new Date(`${dateIso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return dateIso;
-  return new Intl.DateTimeFormat("vi-VN", {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(d);
+}
+
+export function formatDateVi(dateIso: string): string {
+  return formatDate(dateIso, "vi");
 }
 
 export function formatShortDateVi(dateIso: string): string {

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, FolderHeart, LogOut } from "lucide-react";
+import { useLocale } from "@/lib/i18n/context";
 import {
   createClient,
   isGoogleProviderEnabled,
@@ -22,9 +23,7 @@ interface AuthButtonProps {
   next?: string;
   /**
    * "link" (default): the button is just a link to the dedicated login
-   * page /dang-nhap — used in the header. OAuth must NOT start from the
-   * header: the user first lands on the login page, reads what login is
-   * for, and only then clicks Google there.
+   * page /dang-nhap — used in the header.
    * "oauth": the button on /dang-nhap itself, which starts Google OAuth.
    */
   mode?: "link" | "oauth";
@@ -33,7 +32,7 @@ interface AuthButtonProps {
 /** Google "G" mark (multicolour) for the sign-in button. */
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.16 3.57-8.81z" />
       <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.1A12 12 0 0 0 12 24z" />
       <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28v-3.1H1.29a12 12 0 0 0 0 10.76l3.98-3.1z" />
@@ -42,22 +41,109 @@ function GoogleMark() {
   );
 }
 
-function providerDisabledMessage(): string {
-  return "Google chưa được bật trong Supabase của project này — xem hướng dẫn ở cuối trang đăng nhập.";
+function UserAvatar({ user, className }: { user: AuthUserInfo; className: string }) {
+  return user.avatarUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={user.avatarUrl} alt="" className={`${className} shrink-0 rounded-full object-cover ring-1 ring-[#E5DCC8]`} />
+  ) : (
+    <span
+      className={`${className} flex shrink-0 items-center justify-center rounded-full bg-[#D6BD91] font-display text-sm font-bold text-[#40362F]`}
+      aria-hidden
+    >
+      {user.name.trim()[0]?.toUpperCase() ?? "?"}
+    </span>
+  );
+}
+
+/** Header account control: avatar trigger with a dropdown holding the sign-out action. */
+function UserMenu({ user }: { user: AuthUserInfo }) {
+  const router = useRouter();
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    if (supabase) await supabase.auth.signOut();
+    setOpen(false);
+    router.refresh();
+  };
+
+  return (
+    <div ref={rootRef} className="relative ml-1.5 shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${t.nav.accountAria} ${user.name}`}
+        className="inline-flex items-center gap-2 rounded-full border border-[#E5DCC8] bg-white py-1 pl-1 pr-2.5 text-sm font-medium text-[#40362F] transition-colors hover:bg-[#F1EAD9]"
+      >
+        <UserAvatar user={user} className="h-8 w-8" />
+        <span className="hidden max-w-28 truncate xl:inline">{user.name}</span>
+        <ChevronDown className={`h-4 w-4 text-[#8A7B6C] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#EDE4D3] bg-white shadow-lg"
+        >
+          <div className="flex items-center gap-3 border-b border-[#EDE4D3] px-4 py-3">
+            <UserAvatar user={user} className="h-10 w-10" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[#40362F]">{user.name}</p>
+              <p className="truncate text-xs text-[#8A7B6C]">{user.email}</p>
+            </div>
+          </div>
+          <div className="p-1.5">
+            <Link
+              href="/thiep-cua-toi"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-[#40362F] hover:bg-[#F1EAD9]"
+            >
+              <FolderHeart className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
+              {t.nav.myInvitations}
+            </Link>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleSignOut}
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm text-[#40362F] hover:bg-[#F1EAD9]"
+            >
+              <LogOut className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
+              {t.nav.signOut}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = "link" }: AuthButtonProps) {
-  const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // null = unknown yet (button stays usable), true/false = checked.
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
 
-  // On the dedicated login page only, check upfront whether Supabase
-  // even has the Google provider enabled. If it is off, Supabase answers
-  // the authorize call with a raw 400 JSON body instead of redirecting
-  // back, so the user would just see JSON and never get logged in.
-  // Checking first lets us explain that in Vietnamese instead.
   useEffect(() => {
     if (mode !== "oauth" || !configured || user) return;
     let cancelled = false;
@@ -72,63 +158,33 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
   if (!configured) {
     return (
       <span
-        className="ml-2 inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-[#E5DCC8] px-4 py-2 text-sm font-medium text-[#8A7B6C] opacity-70"
-        title="Google login chưa được cấu hình — xem README mục 'Đăng nhập Google'"
+        className="ml-1.5 inline-flex shrink-0 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] px-4 py-2 text-sm font-medium text-[#8A7B6C] opacity-70"
+        title={t.nav.googleNotConfiguredTitle}
       >
         <GoogleMark />
-        Đăng nhập với Google
+        {t.nav.signInWithGoogle}
       </span>
     );
   }
 
-  if (user) {
-    return (
-      <span className="ml-2 flex items-center gap-2">
-        {user.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.avatarUrl} alt={user.name} className="h-8 w-8 rounded-full object-cover ring-1 ring-[#E5DCC8]" />
-        ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D6BD91] font-display text-sm font-bold text-[#40362F]">
-            {user.name.trim()[0]?.toUpperCase() ?? "?"}
-          </span>
-        )}
-        <span className="hidden max-w-28 truncate text-sm font-medium text-[#40362F] md:inline" title={user.email}>
-          {user.name}
-        </span>
-        <button
-          type="button"
-          onClick={async () => {
-            const supabase = createClient();
-            if (supabase) await supabase.auth.signOut();
-            router.refresh();
-          }}
-          className="inline-flex items-center gap-1 rounded-full border border-[#E5DCC8] px-3 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9]"
-        >
-          <LogOut className="h-4 w-4" aria-hidden />
-          Đăng xuất
-        </button>
-      </span>
-    );
-  }
+  if (user) return <UserMenu user={user} />;
 
-  // Header (and anywhere else): go to the dedicated login page first.
   if (mode === "link") {
     const href = next && next !== "/tao-thiep-cuoi" ? `/dang-nhap?next=${encodeURIComponent(next)}` : "/dang-nhap";
     return (
       <Link
         href={href}
-        className="ml-2 inline-flex items-center gap-2 rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9]"
+        className="ml-1.5 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9]"
       >
         <GoogleMark />
-        Đăng nhập
+        {t.nav.signIn}
       </Link>
     );
   }
 
-  // Dedicated login page: this button starts Google OAuth.
   const providerOff = googleEnabled === false;
   return (
-    <span className="ml-2 inline-flex flex-col items-start">
+    <span className="inline-flex flex-col items-center">
       <button
         type="button"
         disabled={busy || providerOff}
@@ -140,18 +196,18 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
             const msg = result.error.toLowerCase();
             setError(
               msg.includes("provider is not enabled") || msg.includes("unsupported provider")
-                ? providerDisabledMessage()
-                : "Không đăng nhập được — thử lại sau.",
+                ? t.nav.googleProviderOff
+                : t.nav.googleSignInFailed,
             );
           }
           setBusy(false);
         }}
-        className="inline-flex items-center gap-2 rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <GoogleMark />
-        {busy ? "Đang chuyển…" : "Đăng nhập với Google"}
+        {busy ? t.nav.redirecting : t.nav.signInWithGoogle}
       </button>
-      {providerOff && <span className="mt-1 max-w-xs text-xs text-red-700">{providerDisabledMessage()}</span>}
+      {providerOff && <span className="mt-1 max-w-xs text-xs text-red-700">{t.nav.googleProviderOff}</span>}
       {error && !providerOff && <span className="mt-1 max-w-xs text-xs text-red-700">{error}</span>}
     </span>
   );

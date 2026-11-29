@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, Trash2 } from "lucide-react";
+import { useLocale } from "@/lib/i18n/context";
 import type { PublicInvitation } from "@/lib/types";
 
 export interface MyInvitationRow extends PublicInvitation {
@@ -12,16 +13,18 @@ export interface MyInvitationRow extends PublicInvitation {
 
 export function MyInvitationsList({ invitations }: { invitations: MyInvitationRow[] }) {
   const router = useRouter();
+  const { locale, t } = useLocale();
   const [deleting, setDeleting] = useState("");
   const [error, setError] = useState("");
+  const dateLocale = locale === "en" ? "en-US" : "vi-VN";
 
   const handleDelete = async (slug: string) => {
-    if (!window.confirm("Xóa thiệp này? Link công khai sẽ không còn xem được nữa.")) return;
+    if (!window.confirm(t.myInvitations.confirmDelete)) return;
     setDeleting(slug);
     setError("");
     const res = await fetch(`/api/invitations/${encodeURIComponent(slug)}`, { method: "DELETE" });
     if (!res.ok) {
-      setError("Không xóa được thiệp. Vui lòng thử lại.");
+      setError(t.myInvitations.deleteError);
       setDeleting("");
       return;
     }
@@ -45,7 +48,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
               {inv.templateName} • {inv.content.date} {inv.content.time ? `• ${inv.content.time}` : ""}
             </p>
             <p className="mt-1 text-xs text-[#8A7B6C]">
-              Xuất bản: {new Date(inv.createdAt).toLocaleString("vi-VN")}
+              {t.myInvitations.publishedAt} {new Date(inv.createdAt).toLocaleString(dateLocale)}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -55,7 +58,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#D6BD91] px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
             >
-              <Eye className="h-4 w-4" aria-hidden /> Xem thiệp
+              <Eye className="h-4 w-4" aria-hidden /> {t.myInvitations.viewCard}
             </Link>
             <button
               type="button"
@@ -64,7 +67,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
               className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B4B4] px-4 py-2 text-sm font-medium text-[#9B2C2C] hover:bg-[#FDF0F0] disabled:opacity-60"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
-              {deleting === inv.slug ? "Đang xóa…" : "Xóa"}
+              {deleting === inv.slug ? t.myInvitations.deleting : t.myInvitations.delete}
             </button>
           </div>
         </article>

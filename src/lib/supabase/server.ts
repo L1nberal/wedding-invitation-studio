@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { type NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
@@ -47,12 +48,27 @@ export async function createClient(response?: NextResponse) {
   );
 }
 
-/** Currently logged-in user on the server, or null. */
-export async function getCurrentUser() {
+export interface CurrentUser {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}
+
+/**
+ * Currently logged-in user on the server, or null. Read from the verified
+ * JWT claims (no Auth server round trip) and cached per request, so the
+ * header and the page share one lookup. Route handlers that write data
+ * still call `auth.getUser()` themselves.
+ */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   if (!supabase) return null;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims.sub) return null;
+  const { claims } = data;
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : undefined,
+    user_metadata: claims.user_metadata as Record<string, unknown> | undefined,
+  };
+});

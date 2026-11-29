@@ -19,9 +19,12 @@ const validDesign = {
   themeColor: "#D6BD91",
   background: "#FAF7F0",
   fontFamily: "serif" as const,
-  fontSize: "md" as const,
+  headingFontFamily: "great-vibes" as const,
+  nameSize: 36,
+  textSize: 11,
   alignment: "center" as const,
   decorations: ["frame"],
+  hiddenElements: ["brand", "divider"],
 };
 
 describe("invitationContentSchema", () => {
@@ -35,6 +38,17 @@ describe("invitationContentSchema", () => {
     if (!result.success) {
       expect(result.error.issues[0]?.message).toContain("chú rể");
     }
+  });
+
+  it("accepts an empty map link and a valid one", () => {
+    expect(invitationContentSchema.safeParse(validContent).success).toBe(true);
+    const withLink = invitationContentSchema.safeParse({ ...validContent, mapUrl: "https://maps.app.goo.gl/abc123" });
+    expect(withLink.success).toBe(true);
+  });
+
+  it("rejects a map link that is not an http(s) URL", () => {
+    const result = invitationContentSchema.safeParse({ ...validContent, mapUrl: "maps.app.goo.gl/abc" });
+    expect(result.success).toBe(false);
   });
 
   it("rejects a malformed date", () => {
@@ -51,7 +65,7 @@ describe("invitationContentSchema", () => {
 describe("createInvitationSchema", () => {
   it("accepts a full valid payload", () => {
     const result = createInvitationSchema.safeParse({
-      templateSlug: "hong-trang-toi-gian",
+      templateSlug: "do-truyen-thong",
       content: validContent,
       design: validDesign,
     });
@@ -60,7 +74,7 @@ describe("createInvitationSchema", () => {
 
   it("rejects an invalid theme color", () => {
     const result = createInvitationSchema.safeParse({
-      templateSlug: "hong-trang-toi-gian",
+      templateSlug: "do-truyen-thong",
       content: validContent,
       design: { ...validDesign, themeColor: "red" },
     });
@@ -69,9 +83,29 @@ describe("createInvitationSchema", () => {
 
   it("rejects an unknown decoration", () => {
     const result = createInvitationSchema.safeParse({
-      templateSlug: "hong-trang-toi-gian",
+      templateSlug: "do-truyen-thong",
       content: validContent,
       design: { ...validDesign, decorations: ["sparkles"] },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects font sizes outside the allowed range", () => {
+    for (const design of [
+      { ...validDesign, nameSize: 200 },
+      { ...validDesign, nameSize: 4 },
+      { ...validDesign, textSize: 50 },
+    ]) {
+      const result = createInvitationSchema.safeParse({ templateSlug: "do-truyen-thong", content: validContent, design });
+      expect(result.success).toBe(false);
+    }
+  });
+
+  it("rejects an unknown hidden element", () => {
+    const result = createInvitationSchema.safeParse({
+      templateSlug: "do-truyen-thong",
+      content: validContent,
+      design: { ...validDesign, hiddenElements: ["everything"] },
     });
     expect(result.success).toBe(false);
   });

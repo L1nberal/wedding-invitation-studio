@@ -50,6 +50,8 @@ export async function POST(req: NextRequest) {
   }
   const supabase = userId && authedSupabase ? authedSupabase : getSupabase();
 
+  let storedIn: "supabase" | "memory" = "memory";
+
   if (supabase) {
     // Ensure uniqueness against Supabase.
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -96,13 +98,31 @@ export async function POST(req: NextRequest) {
         userId = null;
       }
     }
+
     if (error) {
-      return NextResponse.json(
-        { error: "Không thể lưu thiệp. Vui lòng thử lại sau." },
-        { status: 500 },
-      );
+      const missingTable =
+        error.code === "PGRST205" ||
+        error.code === "42P01" ||
+        (error.message ?? "").includes("Could not find the table");
+      if (missingTable) {
+        console.warn(
+          "Wedly: public.invitations table not found in Supabase — run supabase/migrations/001_invitations.sql and 002_invitations_user_id.sql. Falling back to local store.",
+        );
+      } else {
+        console.error("Wedly: Supabase insert failed:", error);
+        // 42501 = the API role has no INSERT privilege on the table (not an outage).
+        const message =
+          error.code === "42501"
+            ? "Bảng invitations chưa cấp quyền ghi cho API. Hãy chạy phần GRANT trong supabase/migrations/001_invitations.sql và 003_drafts.sql trong SQL Editor."
+            : "Không thể lưu thiệp. Vui lòng thử lại sau.";
+        return NextResponse.json({ error: message }, { status: 500 });
+      }
+    } else {
+      storedIn = "supabase";
     }
-  } else {
+  }
+
+  if (storedIn === "memory") {
     while (hasPublicInvitation(slug)) {
       slug = generatePublicSlug(content.groomName, content.brideName, content.date);
     }
@@ -112,15 +132,18 @@ export async function POST(req: NextRequest) {
       content,
       design,
       createdAt: new Date().toISOString(),
+      userId,
     };
     savePublicInvitation(inv);
   }
 
+  const origin = req.nextUrl.origin || SITE_URL;
+
   return NextResponse.json(
     {
       slug,
-      url: `${SITE_URL}/thiep-cuoi/${slug}`,
-      storedIn: isSupabaseConfigured() ? "supabase" : "memory",
+      url: `${origin}/thiep-cuoi/${slug}`,
+      storedIn,
       savedForUser: userId !== null,
     },
     { status: 201 },

@@ -14,14 +14,15 @@ export async function getPublicInvitationBySlug(
       .eq("slug", slug)
       .eq("is_public", true)
       .maybeSingle();
-    if (error || !data) return null;
-    return {
-      slug: data.slug as string,
-      templateSlug: data.template_slug as string,
-      content: data.content as unknown as PublicInvitation["content"],
-      design: data.design as unknown as PublicInvitation["design"],
-      createdAt: data.created_at as string,
-    };
+    if (!error && data) {
+      return {
+        slug: data.slug as string,
+        templateSlug: data.template_slug as string,
+        content: data.content as unknown as PublicInvitation["content"],
+        design: data.design as unknown as PublicInvitation["design"],
+        createdAt: data.created_at as string,
+      };
+    }
   }
   return getPublicInvitation(slug) ?? null;
 }

@@ -20,7 +20,7 @@ create table if not exists public.templates (
 create table if not exists public.invitations (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
-  template_slug text not null references public.templates (slug),
+  template_slug text not null,
   content jsonb not null,
   design jsonb not null,
   is_public boolean not null default true,
@@ -63,3 +63,10 @@ create policy "public invitations are publicly readable"
 drop policy if exists "anon can create invitations" on public.invitations;
 create policy "anon can create invitations"
   on public.invitations for insert with check (is_public = true);
+
+-- Newer Supabase projects do not grant table privileges to API roles by default.
+-- Least privilege: guests (anon) can read and publish; owners' update/delete
+-- is granted to authenticated only (see 002 for the matching RLS policies).
+grant select on table public.templates to anon, authenticated;
+grant select, insert on table public.invitations to anon;
+grant select, insert, update, delete on table public.invitations to authenticated;

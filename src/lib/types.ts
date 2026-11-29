@@ -5,7 +5,21 @@ export type TemplateCategory =
   | "Traditional Vietnamese"
   | "Modern"
   | "Romantic"
-  | "Watercolor";
+  | "Watercolor"
+  | "Vietnamese Heritage";
+
+/** Hand-drawn SVG illustration that gives a heritage template its identity. */
+export type HeritageScene =
+  | "dong-son"
+  | "sen-hong"
+  | "gom-lam"
+  | "hoi-an"
+  | "mai-vang"
+  | "cung-dinh"
+  | "non-la"
+  | "phuong-do"
+  | "lua-chin"
+  | "dong-ho";
 
 export type TemplateLayout =
   | "classic"
@@ -17,7 +31,6 @@ export type TemplateLayout =
   | "watercolor"
   | "traditional"
   | "arch-window"
-  | "illustrated-sky"
   | "boarding-pass";
 
 export type Decoration =
@@ -38,7 +51,6 @@ export type Decoration =
   | "gold-band"
   | "script-accent"
   | "baby-breath"
-  | "clouds"
   | "barcode"
   | "sakura"
   | "line-art";
@@ -50,6 +62,23 @@ export type TemplatePattern = "none" | "dots" | "petals" | "stripes" | "damask" 
 export type FrameStyle = "single" | "double" | "triple" | "gold" | "lace";
 
 export type FontSize = "sm" | "md" | "lg";
+export type FontFamily =
+  | "serif"
+  | "sans"
+  | "cormorant"
+  | "lora"
+  | "prata"
+  | "eb-garamond"
+  | "crimson-pro"
+  | "noto-serif-display"
+  | "spectral"
+  | "fraunces"
+  | "yeseva-one"
+  | "trirong"
+  | "gentium-book-plus"
+  | "dancing"
+  | "great-vibes"
+  | "quicksand";
 export type TextAlignment = "left" | "center" | "right";
 
 export interface InvitationContent {
@@ -62,18 +91,55 @@ export interface InvitationContent {
   ceremonyLocation: string;
   receptionLocation: string;
   address: string;
+  /** Optional Google Maps link; takes precedence over the address text on the public page. */
+  mapUrl: string;
   notes: string;
   photoDataUrl: string;
 }
 
+/** Built-in parts of the card that the user can hide (decorations are toggled separately). */
+export type CardElement =
+  | "title"
+  | "invite-line"
+  | "names"
+  | "ampersand"
+  | "photo"
+  | "divider"
+  | "date"
+  | "reception"
+  | "address"
+  | "parents"
+  | "notes"
+  | "brand"
+  | "scene"
+  | "pattern"
+  | "texture"
+  | "layout-accent";
+
 export interface DesignSettings {
   themeColor: string;
   background: string;
-  fontFamily: "serif" | "sans";
-  fontSize: FontSize;
+  /** Overall font applied to the card body and details. */
+  fontFamily: FontFamily;
+  /** Accent font applied only to the couple's names. */
+  headingFontFamily: FontFamily;
+  /** Couple names size in px, measured on a 400px-wide card (scales with the card). */
+  nameSize: number;
+  /** Body text size in px, measured on a 400px-wide card (scales with the card). */
+  textSize: number;
   alignment: TextAlignment;
   decorations: Decoration[];
+  hiddenElements: CardElement[];
 }
+
+/** Design as stored before custom sizes, heading font, and hidden elements existed. */
+export type StoredDesignSettings = Omit<
+  DesignSettings,
+  "headingFontFamily" | "nameSize" | "textSize" | "hiddenElements"
+> &
+  Partial<Pick<DesignSettings, "headingFontFamily" | "nameSize" | "textSize" | "hiddenElements">> & {
+    fontSize?: FontSize;
+  };
 
 export interface TemplateColors {
   primary: string;
@@ -99,6 +165,8 @@ export interface Template {
   frameStyle?: FrameStyle;
   /** Elegant script line shown above "Thiệp mời cưới", e.g. "Save the Date". */
   scriptLine?: string;
+  /** Always-on illustration drawn around the edges of the card. */
+  scene?: HeritageScene;
 }
 
 export interface InvitationDraft {
@@ -115,6 +183,7 @@ export interface PublicInvitation {
   content: InvitationContent;
   design: DesignSettings;
   createdAt: string;
+  userId?: string | null;
 }
 
 export interface CountdownParts {

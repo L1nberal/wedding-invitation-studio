@@ -56,3 +56,19 @@ export function getPublicInvitation(slug: string): PublicInvitation | undefined 
 export function hasPublicInvitation(slug: string): boolean {
   return slug in readAll();
 }
+
+export function listPublicInvitationsByUser(userId: string): PublicInvitation[] {
+  return Object.values(readAll())
+    .filter((inv) => inv.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Deletes only invitations owned by `userId`; guest-owned (userId null) ones are never removed here. */
+export function deletePublicInvitation(slug: string, userId: string): boolean {
+  const all = readAll();
+  const target = all[slug];
+  if (!target || target.userId !== userId) return false;
+  delete all[slug];
+  writeAll(all);
+  return true;
+}
