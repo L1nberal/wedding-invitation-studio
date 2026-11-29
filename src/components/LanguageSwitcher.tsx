@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useLocale } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,6 @@ function languageTarget(pathname: string, code: Locale): string | null {
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, setLocale, t } = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
 
   return (
     <div
@@ -39,11 +38,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             type="button"
             onClick={() => {
               const target = languageTarget(pathname, code);
-              if (target) {
-                router.push(target);
-                return;
-              }
-              setLocale(code);
+              setLocale(code, target ?? undefined);
             }}
             aria-pressed={active}
             className={cn(

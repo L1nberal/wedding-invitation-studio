@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Link from "next/link";
 import type { Template } from "@/lib/types";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
@@ -5,7 +6,13 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/types";
 import { getDefaultDesign, getPaletteSwatches } from "@/lib/templates";
 
-export function TemplateCard({ template, locale = "vi" }: { template: Template; locale?: Locale }) {
+export const TemplateCard = memo(function TemplateCard({
+  template,
+  locale = "vi",
+}: {
+  template: Template;
+  locale?: Locale;
+}) {
   const t = getDictionary(locale);
 
   return (
@@ -47,4 +54,4 @@ export function TemplateCard({ template, locale = "vi" }: { template: Template; 
       </div>
     </Link>
   );
-}
+});

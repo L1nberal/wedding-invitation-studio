@@ -42,6 +42,7 @@ const dancingScript = Dancing_Script({
   weight: ["500", "700"],
   variable: "--font-dancing",
   display: "swap",
+  preload: false,
 });
 
 const cormorant = Cormorant_Garamond({
@@ -49,6 +50,7 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-cormorant",
   display: "swap",
+  preload: false,
 });
 
 const lora = Lora({
@@ -56,6 +58,7 @@ const lora = Lora({
   weight: ["400", "500", "600", "700"],
   variable: "--font-lora",
   display: "swap",
+  preload: false,
 });
 
 const prata = Prata({
@@ -63,6 +66,7 @@ const prata = Prata({
   weight: "400",
   variable: "--font-prata",
   display: "swap",
+  preload: false,
 });
 
 const greatVibes = Great_Vibes({
@@ -70,6 +74,7 @@ const greatVibes = Great_Vibes({
   weight: "400",
   variable: "--font-great-vibes",
   display: "swap",
+  preload: false,
 });
 
 const quicksand = Quicksand({
@@ -77,6 +82,7 @@ const quicksand = Quicksand({
   weight: ["400", "500", "600", "700"],
   variable: "--font-quicksand",
   display: "swap",
+  preload: false,
 });
 
 const ebGaramond = EB_Garamond({
@@ -84,6 +90,7 @@ const ebGaramond = EB_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-eb-garamond",
   display: "swap",
+  preload: false,
 });
 
 const crimsonPro = Crimson_Pro({
@@ -91,6 +98,7 @@ const crimsonPro = Crimson_Pro({
   weight: ["400", "500", "600", "700"],
   variable: "--font-crimson-pro",
   display: "swap",
+  preload: false,
 });
 
 const notoSerifDisplay = Noto_Serif_Display({
@@ -98,6 +106,7 @@ const notoSerifDisplay = Noto_Serif_Display({
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-serif-display",
   display: "swap",
+  preload: false,
 });
 
 const spectral = Spectral({
@@ -105,6 +114,7 @@ const spectral = Spectral({
   weight: ["400", "500", "600", "700"],
   variable: "--font-spectral",
   display: "swap",
+  preload: false,
 });
 
 const fraunces = Fraunces({
@@ -112,6 +122,7 @@ const fraunces = Fraunces({
   weight: ["400", "500", "600", "700"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
 const yesevaOne = Yeseva_One({
@@ -119,6 +130,7 @@ const yesevaOne = Yeseva_One({
   weight: "400",
   variable: "--font-yeseva-one",
   display: "swap",
+  preload: false,
 });
 
 const trirong = Trirong({
@@ -126,6 +138,7 @@ const trirong = Trirong({
   weight: ["400", "500", "600", "700"],
   variable: "--font-trirong",
   display: "swap",
+  preload: false,
 });
 
 const gentiumBookPlus = Gentium_Book_Plus({
@@ -133,6 +146,7 @@ const gentiumBookPlus = Gentium_Book_Plus({
   weight: ["400", "700"],
   variable: "--font-gentium-book-plus",
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {

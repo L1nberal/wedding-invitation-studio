@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import {
   Check,
   Copy,
@@ -345,6 +344,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     setExporting(true);
     try {
       // The preview shrinks on short screens; keep the exported image at least 1080px wide.
+      const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(node, { pixelRatio: Math.max(3, 1080 / (node.offsetWidth || 360)), cacheBust: true });
       const a = document.createElement("a");
       a.href = dataUrl;

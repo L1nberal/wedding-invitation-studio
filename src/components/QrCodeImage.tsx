@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 
 export function QrCodeImage({ url, size = 180 }: { url: string; size?: number }) {
   const [src, setSrc] = useState<string>("");
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(url, { width: size, margin: 1 })
+    import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(url, { width: size, margin: 1 }))
       .then((dataUrl) => {
         if (!cancelled) setSrc(dataUrl);
       })

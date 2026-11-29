@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "../i18n/dictionaries";
-import { parseLocale } from "../i18n/types";
+import { localeForPath, parseLocale } from "../i18n/types";
 import { formatDate } from "../utils";
 
 describe("i18n", () => {
@@ -26,6 +26,15 @@ describe("i18n", () => {
     expect(en.templateDetail.highlights).toHaveLength(vi.templateDetail.highlights.length);
     expect(en.terms.sections).toHaveLength(vi.terms.sections.length);
     expect(en.privacy.sections).toHaveLength(vi.privacy.sections.length);
+  });
+
+  it("maps indexable marketing routes to their fixed locale", () => {
+    expect(localeForPath("/")).toBe("vi");
+    expect(localeForPath("/mau-thiep-cuoi")).toBe("vi");
+    expect(localeForPath("/en")).toBe("en");
+    expect(localeForPath("/en/templates")).toBe("en");
+    expect(localeForPath("/tao-thiep-cuoi")).toBeNull();
+    expect(localeForPath("/mau-thiep-cuoi/hoa-hong-phai")).toBeNull();
   });
 
   it("formats dates in Vietnamese and English", () => {

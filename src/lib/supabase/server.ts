@@ -61,6 +61,9 @@ export interface CurrentUser {
  * still call `auth.getUser()` themselves.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  if (!isSupabaseConfigured()) return null;
+  const cookieStore = await cookies();
+  if (!cookieStore.getAll().some((c) => c.name.startsWith("sb-"))) return null;
   const supabase = await createClient();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getClaims();

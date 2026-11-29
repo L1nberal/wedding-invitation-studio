@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { TEMPLATES } from "@/lib/templates";
 import { CATEGORIES } from "@/lib/constants";
@@ -12,14 +12,18 @@ import { cn } from "@/lib/utils";
 
 type SortKey = "featured" | "name-asc" | "name-desc";
 
+const PAGE_SIZE = 9;
+
 export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) {
   const { locale, t } = useLocale();
   const [query, setQuery] = useState(initialQuery);
+  const deferredQuery = useDeferredValue(query);
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     let list = TEMPLATES.filter((tpl) => {
       const matchCategory = category === "all" || tpl.category === category;
       const matchQuery =
@@ -33,7 +37,10 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
     if (sort === "name-desc") list = [...list].sort((a, b) => b.name.localeCompare(a.name, locale));
     if (sort === "featured") list = [...list].sort((a, b) => Number(b.popular) - Number(a.popular));
     return list;
-  }, [query, category, sort, locale]);
+  }, [deferredQuery, category, sort, locale]);
+
+  const visibleResults = results.slice(0, visibleCount);
+  const remaining = results.length - visibleResults.length;
 
   return (
     <div className="mt-8">
@@ -46,14 +53,20 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
             type="search"
             placeholder={t.gallery.searchPlaceholder}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
             className="pl-10"
             aria-label={t.gallery.searchAria}
           />
         </div>
         <Select
           value={sort}
-          onChange={(e) => setSort(e.target.value as SortKey)}
+          onChange={(e) => {
+            setSort(e.target.value as SortKey);
+            setVisibleCount(PAGE_SIZE);
+          }}
           className="sm:w-56"
           aria-label={t.gallery.sortAria}
         >
@@ -70,7 +83,10 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
       >
         <button
           type="button"
-          onClick={() => setCategory("all")}
+          onClick={() => {
+            setCategory("all");
+            setVisibleCount(PAGE_SIZE);
+          }}
           className={cn(
             "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
             category === "all" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8] hover:bg-[#F1EAD9]",
@@ -83,7 +99,10 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
           <button
             key={c}
             type="button"
-            onClick={() => setCategory(c)}
+            onClick={() => {
+              setCategory(c);
+              setVisibleCount(PAGE_SIZE);
+            }}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
               category === c ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8] hover:bg-[#F1EAD9]",
@@ -102,11 +121,24 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((tpl) => (
-            <TemplateCard key={tpl.id} template={tpl} locale={locale} />
-          ))}
-        </div>
+        <>
+          <div className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleResults.map((tpl) => (
+              <TemplateCard key={tpl.id} template={tpl} locale={locale} />
+            ))}
+          </div>
+          {remaining > 0 && (
+            <div className="mt-12 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                className="rounded-full border border-rule bg-white px-7 py-3 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne"
+              >
+                {t.gallery.loadMore} ({remaining})
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="mt-6 border-y border-rule py-14 text-center">
           <p className="font-display text-2xl font-semibold text-ink">{t.gallery.emptyTitle}</p>

@@ -12,6 +12,10 @@ export async function updateSession(request: NextRequest) {
 
   if (!isSupabaseConfigured()) return supabaseResponse;
 
+  // Guests have no Supabase auth cookies — skip client setup and JWT checks.
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (!hasAuthCookie) return supabaseResponse;
+
   const supabase = createServerClient(
     process.env.SUPABASE_URL as string,
     process.env.SUPABASE_ANON_KEY as string,

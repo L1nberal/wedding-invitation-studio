@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { LOCALE_COOKIE } from "@/lib/i18n/types";
+import { LOCALE_COOKIE, localeForPath } from "@/lib/i18n/types";
 import { updateSession } from "@/lib/supabase/middleware";
 
 /**
@@ -8,12 +8,6 @@ import { updateSession } from "@/lib/supabase/middleware";
  * The cookie is set on the forwarded request (this render) and the response
  * (later pages such as the editor follow it).
  */
-function localeForPath(pathname: string): "en" | "vi" | null {
-  if (pathname === "/en" || pathname.startsWith("/en/")) return "en";
-  if (pathname === "/" || pathname === "/mau-thiep-cuoi") return "vi";
-  return null;
-}
-
 export default async function proxy(request: NextRequest) {
   const locale = localeForPath(request.nextUrl.pathname);
   if (locale) request.cookies.set(LOCALE_COOKIE, locale);
