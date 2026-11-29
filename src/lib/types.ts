@@ -95,6 +95,10 @@ export interface InvitationContent {
   mapUrl: string;
   notes: string;
   photoDataUrl: string;
+  /** Optional overrides for the template's top script line, title, and opening invite line. */
+  scriptLine?: string;
+  cardTitle?: string;
+  inviteLine?: string;
 }
 
 /** Built-in parts of the card that the user can hide (decorations are toggled separately). */

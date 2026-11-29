@@ -419,6 +419,46 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
   const controls = (
     <div className="space-y-6">
+      {/* Card header text */}
+      <section aria-labelledby="sec-heading">
+        <h2 id="sec-heading" className="font-display text-lg font-bold text-[#40362F]">{ed.secHeading}</h2>
+        <div className="mt-3 space-y-4">
+          <Field label={ed.scriptLineLabel}>
+            <Input
+              value={content.scriptLine !== undefined ? content.scriptLine : (template.scriptLine ?? "")}
+              onChange={(e) => {
+                const value = e.target.value;
+                const nextDecorations =
+                  value.trim() && !design.decorations.includes("script-accent")
+                    ? [...design.decorations, "script-accent" as Decoration]
+                    : design.decorations;
+                applyDraft({
+                  ...draft,
+                  content: { ...draft.content, scriptLine: value },
+                  design: nextDecorations === design.decorations ? draft.design : { ...draft.design, decorations: nextDecorations },
+                  updatedAt: new Date().toISOString(),
+                });
+              }}
+              placeholder={ed.scriptLinePlaceholder}
+            />
+          </Field>
+          <Field label={ed.cardTitleLabel}>
+            <Input
+              value={content.cardTitle !== undefined ? content.cardTitle : t.card.title}
+              onChange={(e) => updateContent({ cardTitle: e.target.value })}
+              placeholder={ed.cardTitlePlaceholder}
+            />
+          </Field>
+          <Field label={ed.inviteLineLabel}>
+            <Input
+              value={content.inviteLine !== undefined ? content.inviteLine : t.card.inviteLine}
+              onChange={(e) => updateContent({ inviteLine: e.target.value })}
+              placeholder={ed.inviteLinePlaceholder}
+            />
+          </Field>
+        </div>
+      </section>
+
       {/* Couple */}
       <section aria-labelledby="sec-couple">
         <h2 id="sec-couple" className="font-display text-lg font-bold text-[#40362F]">{ed.secCouple}</h2>

@@ -20,6 +20,9 @@ export const invitationContentSchema = z.object({
     .refine((v) => v === "" || /^https?:\/\/.+/i.test(v), "Link Google Maps chưa hợp lệ"),
   notes: z.string().trim().default(""),
   photoDataUrl: z.string().default(""),
+  scriptLine: z.string().trim().max(120).optional(),
+  cardTitle: z.string().trim().max(120).optional(),
+  inviteLine: z.string().trim().max(240).optional(),
 });
 
 const fontFamilySchema = z.enum([
@@ -104,6 +107,9 @@ export const draftContentSchema = z.object({
   mapUrl: z.string().max(2000).default(""),
   notes: z.string().max(1000),
   photoDataUrl: z.string().max(MAX_DRAFT_PHOTO_CHARS),
+  scriptLine: z.string().max(120).optional(),
+  cardTitle: z.string().max(120).optional(),
+  inviteLine: z.string().max(240).optional(),
 });
 
 export const draftBodySchema = z.object({

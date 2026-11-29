@@ -196,7 +196,10 @@ export function InvitationCard({ template, content, design: storedDesign, locale
   const showLace = decorations.includes("lace");
   const showDamask = decorations.includes("damask");
   const showGoldBand = decorations.includes("gold-band");
-  const showScript = decorations.includes("script-accent") && template.scriptLine;
+  const scriptLineText = content.scriptLine !== undefined ? content.scriptLine : (template.scriptLine ?? "");
+  const titleText = content.cardTitle !== undefined ? content.cardTitle : cardText.title;
+  const inviteLineText = content.inviteLine !== undefined ? content.inviteLine : cardText.inviteLine;
+  const showScript = decorations.includes("script-accent") && Boolean(scriptLineText.trim());
   const showBabyBreath = decorations.includes("baby-breath");
   const showBarcode = decorations.includes("barcode");
   const showSakura = decorations.includes("sakura");
@@ -495,21 +498,21 @@ export function InvitationCard({ template, content, design: storedDesign, locale
           )}
           {showScript && (
             <p className="leading-tight" style={{ color: colors.secondary, fontSize: fs(isDense ? 5.2 : 6) }}>
-              {template.scriptLine}
+              {scriptLineText}
             </p>
           )}
-          {show("title") && (
+          {show("title") && titleText.trim() && (
             <p
               className={cn("font-semibold", isScriptBody ? labelCase : "uppercase tracking-[0.4em]")}
               style={{ color: colors.secondary, fontSize: fs(isScriptBody ? 3.4 : 2.5) }}
             >
-              {cardText.title}
+              {titleText}
             </p>
           )}
           {showFiligree && <Filigree color={colors.accent} className="mx-auto h-[2.8cqw] w-[26cqw]" />}
-          {show("invite-line") && (
+          {show("invite-line") && inviteLineText.trim() && (
             <p className="italic" style={{ color: mutedColor, fontSize: fs(2.9) }}>
-              {cardText.inviteLine}
+              {inviteLineText}
             </p>
           )}
         </div>
