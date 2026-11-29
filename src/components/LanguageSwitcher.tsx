@@ -1,11 +1,26 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/context";
+import type { Locale } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
+
+/** Marketing pages have a URL per language; other pages only flip the cookie. */
+function languageTarget(pathname: string, code: Locale): string | null {
+  if (code === "en" && pathname === "/") return "/en";
+  if (code === "en" && pathname === "/mau-thiep-cuoi") return "/en/templates";
+  if (code === "vi" && pathname === "/en") return "/";
+  if (code === "vi" && (pathname === "/en/templates" || pathname.startsWith("/en/templates/"))) {
+    return "/mau-thiep-cuoi";
+  }
+  return null;
+}
 
 /** Compact VI | EN toggle persisted via cookie. */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, setLocale, t } = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <div
@@ -22,7 +37,14 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <button
             key={code}
             type="button"
-            onClick={() => setLocale(code)}
+            onClick={() => {
+              const target = languageTarget(pathname, code);
+              if (target) {
+                router.push(target);
+                return;
+              }
+              setLocale(code);
+            }}
             aria-pressed={active}
             className={cn(
               "rounded-full px-2.5 py-1 uppercase transition-colors",

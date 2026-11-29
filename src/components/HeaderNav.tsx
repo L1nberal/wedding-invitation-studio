@@ -18,7 +18,7 @@ interface HeaderNavProps {
 export function HeaderNav({ user, configured }: HeaderNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
   const open = openedPath === pathname;
 
@@ -31,10 +31,12 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  const homeHref = locale === "en" ? "/en" : "/";
+  const templatesHref = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
   const navItems = [
-    { href: "/mau-thiep-cuoi", label: t.nav.templates, icon: LayoutGrid, active: pathname.startsWith("/mau-thiep-cuoi") },
-    { href: "/#cach-hoat-dong", label: t.nav.howItWorks, icon: BookOpen, active: false },
-    { href: "/#faq", label: t.nav.faq, icon: HelpCircle, active: false },
+    { href: templatesHref, label: t.nav.templates, icon: LayoutGrid, active: pathname.startsWith("/mau-thiep-cuoi") || pathname.startsWith("/en/templates") },
+    { href: `${homeHref}#cach-hoat-dong`, label: t.nav.howItWorks, icon: BookOpen, active: false },
+    { href: `${homeHref}#faq`, label: t.nav.faq, icon: HelpCircle, active: false },
     ...(user
       ? [{ href: "/thiep-cua-toi", label: t.nav.myInvitations, icon: FolderHeart, active: pathname.startsWith("/thiep-cua-toi") }]
       : []),

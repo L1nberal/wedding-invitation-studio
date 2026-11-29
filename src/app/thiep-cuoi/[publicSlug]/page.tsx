@@ -31,6 +31,9 @@ export async function generateMetadata({
     title: baseTitle,
     description,
     alternates: { canonical: `/thiep-cuoi/${inv.slug}` },
+    // Personal details (names, date, venue) of guests must not appear in
+    // search results. Shared links still work; only indexing is disabled.
+    robots: { index: false, follow: false },
     openGraph: {
       title: `${baseTitle} | Wedly`,
       description,

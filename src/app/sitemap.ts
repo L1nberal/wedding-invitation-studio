@@ -8,7 +8,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const coreRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/en`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mau-thiep-cuoi`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/en/templates`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/tao-thiep-cuoi`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/dieu-khoan`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/bao-mat`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },

@@ -8,11 +8,15 @@ import { InvitationCard } from "@/components/invitation/InvitationCard";
 import { AdSlot } from "@/components/ads/AdSlot";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { locale, t } = await getServerI18n();
+  const isEn = locale === "en";
   return {
     title: { absolute: `Wedly — ${t.common.siteTagline}` },
     description: t.common.siteDescription,
-    alternates: { canonical: "/" },
+    alternates: {
+      canonical: isEn ? "/en" : "/",
+      languages: { "vi-VN": "/", en: "/en", "x-default": "/" },
+    },
   };
 }
 
@@ -23,6 +27,7 @@ export default async function HomePage() {
   const { locale, t } = await getServerI18n();
   const featured = TEMPLATES.filter((tpl) => tpl.popular).slice(0, 6);
   const heroTemplate = TEMPLATES.find((tpl) => tpl.slug === "hoa-hong-phai") ?? TEMPLATES[0];
+  const galleryHref = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
 
   return (
     <div>
@@ -46,7 +51,7 @@ export default async function HomePage() {
               {t.home.heroPrimaryCta}
             </Link>
             <Link
-              href="/mau-thiep-cuoi"
+              href={galleryHref}
               className="rounded-full border border-[#D6BD91] bg-white px-6 py-3 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
             >
               {t.home.heroSecondaryCta}
@@ -81,7 +86,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-2 text-[#6B5B4E]">{t.home.featuredSubtitle}</p>
           </div>
-          <Link href="/mau-thiep-cuoi" className="shrink-0 text-sm font-medium text-[#8A6D2B] hover:underline">
+          <Link href={galleryHref} className="shrink-0 text-sm font-medium text-[#8A6D2B] hover:underline">
             {t.home.viewAll}
           </Link>
         </div>
@@ -115,6 +120,13 @@ export default async function HomePage() {
             );
           })}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-4 sm:px-6" aria-labelledby="seo-copy-title">
+        <h2 id="seo-copy-title" className="text-center font-display text-3xl font-bold text-[#40362F]">
+          {t.home.seoHeading}
+        </h2>
+        <p className="mt-4 text-center text-sm leading-relaxed text-[#6B5B4E] sm:text-base">{t.home.seoBody}</p>
       </section>
 
       {/* Features */}

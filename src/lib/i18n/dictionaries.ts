@@ -5,7 +5,7 @@ const vi = {
   common: {
     siteTagline: "Tạo thiệp cưới đẹp theo phong cách của riêng bạn",
     siteDescription:
-      "Tạo thiệp cưới đẹp theo phong cách của riêng bạn — thiết kế trực tuyến, chia sẻ bằng link và mã QR, không cần biết thiết kế.",
+      "Tạo thiệp cưới và thiệp mời đám cưới online miễn phí. Mẫu thiệp mời cưới đẹp, thiệp cưới điện tử chia sẻ bằng link và mã QR, không cần biết thiết kế.",
     loading: "Đang tải…",
     switchLanguage: "Chuyển ngôn ngữ",
   },
@@ -86,6 +86,9 @@ const vi = {
         text: "Xuất bản thiệp với đường link riêng và mã QR — khách mời mở xem không cần đăng nhập.",
       },
     ],
+    seoHeading: "Thiệp cưới online và thiệp mời đám cưới",
+    seoBody:
+      "Wedly là công cụ làm thiệp cưới điện tử và thiệp mời cưới miễn phí. Bạn chọn mẫu thiệp mời đám cưới, điền tên cô dâu chú rể, ngày giờ và địa điểm, rồi gửi cho khách bằng link hoặc mã QR. Dùng được cho lễ cưới, lễ vu quy, tiệc cưới, và vẫn xuất được ảnh để in.",
     featuresTitle: "Vì sao chọn Wedly?",
     features: [
       {
@@ -126,6 +129,18 @@ const vi = {
       {
         q: "Wedly có hỗ trợ tiếng Anh không?",
         a: "Có. Bạn có thể chuyển đổi nhanh giữa tiếng Việt và tiếng Anh ngay trên thanh điều hướng.",
+      },
+      {
+        q: "Wedly có làm thiệp mời đám cưới không?",
+        a: "Có. Bạn tạo thiệp mời cưới và thiệp mời đám cưới điện tử: chọn mẫu, điền tên, ngày, địa điểm, rồi gửi link hoặc mã QR cho khách.",
+      },
+      {
+        q: "Thiệp cưới online khác gì thiệp in?",
+        a: "Thiệp cưới điện tử gửi ngay qua Zalo, Messenger hoặc email. Khách mở trên điện thoại, xem bản đồ và đếm ngược. Bạn vẫn xuất PNG để in.",
+      },
+      {
+        q: "Có mẫu thiệp mời cưới miễn phí không?",
+        a: "Có. Mọi mẫu thiệp cưới trên Wedly đều miễn phí, gồm tối giản, hoa lá, sang trọng, truyền thống Việt và bản sắc Việt.",
       },
     ],
     ctaTitle: "Sẵn sàng tạo thiệp cưới của bạn?",
@@ -492,7 +507,7 @@ const en: Dictionary = {
   common: {
     siteTagline: "Design beautiful wedding invitations in your own style",
     siteDescription:
-      "Design wedding invitations online, preview live, export high-res PNGs, and share via link or QR code — no design experience required.",
+      "Free online wedding invitation maker. Design a wedding invite or digital wedding card from free templates, then share it with a link and QR code.",
     loading: "Loading…",
     switchLanguage: "Switch language",
   },
@@ -573,6 +588,9 @@ const en: Dictionary = {
         text: "Publish with a dedicated link and QR code — guests can view it without signing in.",
       },
     ],
+    seoHeading: "Wedding invitations, wedding invites, and digital wedding cards",
+    seoBody:
+      "Wedly is a free wedding invitation maker for couples who want a digital wedding invitation or a printable wedding card. Pick a wedding invite template, add your names, date, and venue, then share a link or QR code guests can open on any phone. Use it for the ceremony, the reception, or a save-the-date.",
     featuresTitle: "Why choose Wedly?",
     features: [
       {
@@ -613,6 +631,18 @@ const en: Dictionary = {
       {
         q: "Does Wedly support both Vietnamese and English?",
         a: "Yes. Use the VI / EN switch in the top navigation bar at any time.",
+      },
+      {
+        q: "Can I make a wedding invite and a wedding card here?",
+        a: "Yes. Wedly is an online wedding invitation maker for digital wedding invites and wedding cards. Add your names, date, and venue, then share a link or QR code.",
+      },
+      {
+        q: "What is a digital wedding invitation?",
+        a: "A digital wedding invitation is a page or image guests open on their phone. Wedly gives you a shareable link with a map and countdown, plus a high-resolution PNG you can print.",
+      },
+      {
+        q: "Are the wedding invitation templates free?",
+        a: "Yes. Every wedding invitation template is free, including minimalist, floral, luxury, watercolor, and traditional Vietnamese designs.",
       },
     ],
     ctaTitle: "Ready to design your wedding invitation?",

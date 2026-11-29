@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function SiteHeader() {
   const configured = isSupabaseConfigured();
-  const [supabaseUser, { t }] = await Promise.all([getCurrentUser(), getServerI18n()]);
+  const [supabaseUser, { locale, t }] = await Promise.all([getCurrentUser(), getServerI18n()]);
   const user: AuthUserInfo | null = supabaseUser
     ? {
         name:
@@ -27,7 +27,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#EDE4D3] bg-[#FAF7F0]/95 backdrop-blur">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t.nav.homeAria}>
+        <Link href={locale === "en" ? "/en" : "/"} className="flex shrink-0 items-center gap-2" aria-label={t.nav.homeAria}>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#40362F] text-[#D6BD91]">
             <Heart className="h-4 w-4 fill-current" aria-hidden />
           </span>
@@ -40,7 +40,9 @@ export async function SiteHeader() {
 }
 
 export async function SiteFooter() {
-  const { t } = await getServerI18n();
+  const { locale, t } = await getServerI18n();
+  const homeHref = locale === "en" ? "/en" : "/";
+  const templatesHref = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
 
   return (
     <footer className="border-t border-[#EDE4D3] bg-[#F1EAD9]/60">
@@ -52,8 +54,10 @@ export async function SiteFooter() {
         <nav aria-label={t.footer.about}>
           <p className="text-sm font-semibold text-[#40362F]">{t.footer.about}</p>
           <ul className="mt-3 space-y-2 text-sm text-[#6B5B4E]">
-            <li><Link href="/" className="hover:text-[#40362F]">{t.footer.home}</Link></li>
-            <li><Link href="/mau-thiep-cuoi" className="hover:text-[#40362F]">{t.footer.templates}</Link></li>
+            <li><Link href={homeHref} className="hover:text-[#40362F]">{t.footer.home}</Link></li>
+            <li><Link href={templatesHref} className="hover:text-[#40362F]">{t.footer.templates}</Link></li>
+            <li><Link href="/en" className="hover:text-[#40362F]">Wedding invitations</Link></li>
+            <li><Link href="/" className="hover:text-[#40362F]">Thiệp cưới</Link></li>
             <li><Link href="/tao-thiep-cuoi" className="hover:text-[#40362F]">{t.footer.create}</Link></li>
           </ul>
         </nav>

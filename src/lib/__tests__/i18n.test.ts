@@ -19,6 +19,10 @@ describe("i18n", () => {
     expect(en.home.steps).toHaveLength(vi.home.steps.length);
     expect(en.home.features).toHaveLength(vi.home.features.length);
     expect(en.home.faqs).toHaveLength(vi.home.faqs.length);
+    expect(vi.common.siteDescription.toLowerCase()).toContain("thiệp mời");
+    expect(en.common.siteDescription.toLowerCase()).toContain("wedding invitation");
+    expect(vi.home.seoBody.toLowerCase()).toContain("đám cưới");
+    expect(en.home.seoBody.toLowerCase()).toContain("wedding card");
     expect(en.templateDetail.highlights).toHaveLength(vi.templateDetail.highlights.length);
     expect(en.terms.sections).toHaveLength(vi.terms.sections.length);
     expect(en.privacy.sections).toHaveLength(vi.privacy.sections.length);
