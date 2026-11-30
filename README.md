@@ -46,6 +46,7 @@ npm test         # Vitest (unit tests)
 | `SUPABASE_URL` | Không | URL project Supabase (chỉ server, không có `NEXT_PUBLIC_`) |
 | `SUPABASE_ANON_KEY` | Không | Anon/publishable key Supabase (chỉ server, không có `NEXT_PUBLIC_`) |
 | `NEXT_PUBLIC_SITE_URL` | Không | URL public của site (mặc định `https://wedly.vercel.app`) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Không | Measurement ID Google Analytics 4, dạng `G-XXXXXXXXXX` (không đặt thì không tải GA) |
 | `NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT` | Không | Publisher ID AdSense, dạng `ca-pub-…` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_LANDING_TOP` | Không | Slot quảng cáo: trang chủ, dưới hero |
 | `NEXT_PUBLIC_ADSENSE_SLOT_LANDING_MID` | Không | Slot quảng cáo: trang chủ, giữa các section |

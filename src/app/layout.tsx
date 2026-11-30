@@ -19,6 +19,7 @@ import {
 } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { AdSenseScript } from "@/components/ads/AdSlot";
+import { Analytics } from "@/components/Analytics";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { getServerI18n } from "@/lib/i18n/server";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -240,6 +241,7 @@ export default async function RootLayout({
       >
         <LocaleProvider initialLocale={locale}>
           <AdSenseScript />
+          <Analytics />
           <SiteHeader />
           <main className="min-h-[70vh]">{children}</main>
           <SiteFooter />

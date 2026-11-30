@@ -504,8 +504,8 @@ const vi = {
         body: "Chúng tôi không bán dữ liệu của bạn. Thiệp đã xuất bản là công khai theo lựa chọn của bạn — bất kỳ ai có đường link đều xem được.",
       },
       {
-        heading: "4. Quảng cáo",
-        body: "Trang chủ và thư viện mẫu có thể hiển thị quảng cáo Google AdSense sau khi được Google phê duyệt. Google có thể sử dụng cookie để hiển thị quảng cáo phù hợp; bạn có thể quản lý tùy chọn quảng cáo trong cài đặt tài khoản Google của mình.",
+        heading: "4. Quảng cáo và phân tích",
+        body: "Chúng tôi dùng Google Analytics để thống kê lượt truy cập ẩn danh (trang được xem, thiết bị, khu vực) nhằm cải thiện dịch vụ. Trang chủ và thư viện mẫu có thể hiển thị quảng cáo Google AdSense sau khi được Google phê duyệt. Google có thể sử dụng cookie để đo lường và hiển thị quảng cáo phù hợp; bạn có thể quản lý tùy chọn trong cài đặt tài khoản Google của mình.",
       },
     ],
     contactHeading: "5. Liên hệ",
@@ -1016,8 +1016,8 @@ const en: Dictionary = {
         body: "We do not sell your data. Published invitations are public by your choice — anyone with the link can view them.",
       },
       {
-        heading: "4. Advertising",
-        body: "The home page and template gallery may display Google AdSense ads once approved. Google may use cookies to serve relevant ads; you can manage ad preferences in your Google account settings.",
+        heading: "4. Advertising and analytics",
+        body: "We use Google Analytics to measure anonymous traffic (pages viewed, device, region) so we can improve the service. The home page and template gallery may display Google AdSense ads once approved. Google may use cookies to measure and serve relevant ads; you can manage preferences in your Google account settings.",
       },
     ],
     contactHeading: "5. Contact",
