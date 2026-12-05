@@ -412,7 +412,7 @@ const vi = {
     deleteError: "Không xóa được thiệp. Vui lòng thử lại.",
   },
   myDrafts: {
-    title: "Bản nháp tự động lưu",
+    title: "Bản nháp lưu",
     subtitle:
       "Các thiệp bạn đã chỉnh sửa, được lưu vào tài khoản của bạn và mở lại trên mọi thiết bị.",
     loading: "Đang tải bản nháp…",
@@ -930,7 +930,7 @@ const en: Dictionary = {
     deleteError: "Could not delete invitation. Please try again.",
   },
   myDrafts: {
-    title: "Autosaved drafts",
+    title: "Saved drafts",
     subtitle: "Invitations you edited are saved to your account so you can continue on any device.",
     loading: "Loading drafts…",
     lastSaved: "Last saved:",
