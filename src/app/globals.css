@@ -55,6 +55,11 @@ body {
   color: var(--color-paper);
 }
 
+/* AdSense reserves ~280px per unit even when it has no ad to serve (pre-approval, no fill). */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
 /* Subtle entrance animation for hero / section content */
 @keyframes fade-up {
   from {
