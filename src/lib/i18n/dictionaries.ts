@@ -5,7 +5,7 @@ const vi = {
   common: {
     siteTagline: "Tạo thiệp cưới đẹp theo phong cách của riêng bạn",
     seoTitle: "Thiệp cưới online miễn phí – Tạo thiệp mời cưới đẹp",
-    seoGalleryTitle: "{count} mẫu thiệp cưới đẹp miễn phí",
+    seoGalleryTitle: "Mẫu thiệp cưới online miễn phí – Wedding studio, tiệm thiệp cưới",
     seoGalleryDescription:
       "Xem {count} mẫu thiệp cưới đẹp miễn phí: tối giản, hoa lá, sang trọng, truyền thống và bản sắc Việt. Chọn mẫu, điền thông tin rồi gửi khách bằng link hoặc mã QR.",
     seoEditorTitle: "Tạo thiệp cưới online miễn phí",
@@ -524,7 +524,7 @@ const en: Dictionary = {
   common: {
     siteTagline: "Design beautiful wedding invitations in your own style",
     seoTitle: "Free Online Wedding Invitations – Wedding Invitation Maker",
-    seoGalleryTitle: "{count} Free Wedding Invitation Templates",
+    seoGalleryTitle: "Free Online Wedding Invitation Templates – Wedding Studio",
     seoGalleryDescription:
       "Browse {count} free wedding invitation templates: minimalist, floral, luxury, watercolor and Vietnamese heritage. Customize yours and share it by link or QR code.",
     seoEditorTitle: "Create a Wedding Invitation Online, Free",

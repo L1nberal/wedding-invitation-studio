@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getServerI18n();
   const path = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
   const count = String(TEMPLATES.length);
-  const title = t.common.seoGalleryTitle.replace("{count}", count);
+  const title = t.common.seoGalleryTitle;
   const description = t.common.seoGalleryDescription.replace("{count}", count);
   return {
     title,
