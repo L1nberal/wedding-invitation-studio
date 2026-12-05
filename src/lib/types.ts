@@ -100,6 +100,8 @@ export interface InvitationContent {
   scriptLine?: string;
   cardTitle?: string;
   inviteLine?: string;
+  /** Letters stamped on the wax seal. Unset keeps the couple's initials. */
+  waxSealText?: string;
 }
 
 /** Built-in parts of the card that the user can hide (decorations are toggled separately). */

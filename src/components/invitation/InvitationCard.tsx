@@ -217,6 +217,7 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
   const isTraditional = layout === "traditional";
 
   const initials = `${(content.groomName.trim()[0] ?? "?").toUpperCase()}${(content.brideName.trim()[0] ?? "?").toUpperCase()}`;
+  const sealText = (content.waxSealText !== undefined ? content.waxSealText : initials).trim() || initials;
   const activePattern: TemplatePattern = showDamask ? "damask" : show("pattern") ? pattern : "none";
   const patternBg = patternBackground(activePattern, colors.accent);
   // Exposed as CSS variables so scene frames can draw lines concentric with the card edge.
@@ -446,11 +447,13 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
       <div
         className={cn(
           "relative z-20 flex min-h-[133.33cqw] flex-1 flex-col justify-between px-[8.5cqw]",
-          template.scene
-            ? "gap-[1.1cqw] py-[10.5cqw]"
-            : isDense
-              ? "gap-[1.1cqw] py-[6.5cqw]"
-              : "gap-[1.5cqw] py-[7.5cqw]",
+          template.scene === "dong-ho"
+            ? "gap-[1.1cqw] pt-[10.5cqw] pb-[17cqw]"
+            : template.scene
+              ? "gap-[1.1cqw] py-[10.5cqw]"
+              : isDense
+                ? "gap-[1.1cqw] py-[6.5cqw]"
+                : "gap-[1.5cqw] py-[7.5cqw]",
           showRibbon && "pt-[9.5cqw]",
           ALIGN[design.alignment],
         )}
@@ -600,7 +603,7 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
               }}
               aria-hidden
             >
-              <span className="text-[2.5cqw] font-bold tracking-wider">{initials}</span>
+              <span className={cn("font-bold tracking-wider", sealText.length > 3 ? "text-[1.7cqw]" : "text-[2.5cqw]")}>{sealText}</span>
             </div>
           )}
 

@@ -54,12 +54,18 @@ export function AdSlot({
   const ref = useRef<HTMLModElement | null>(null);
 
   useEffect(() => {
-    if (!CLIENT || !slot) return;
+    const el = ref.current;
+    if (!CLIENT || !slot || !el) return;
+    // React re-runs this effect in dev. push() throws asynchronously once an
+    // <ins> already carries an ad, and try/catch cannot see that error.
+    if (el.dataset.adPushed === "1" || el.dataset.adStatus || el.dataset.adsbygoogleStatus) return;
+    el.dataset.adPushed = "1";
     try {
       window.adsbygoogle = window.adsbygoogle ?? [];
       window.adsbygoogle.push({});
     } catch {
       // AdSense not ready (e.g. blocked) — fail silently, never break the page.
+      delete el.dataset.adPushed;
     }
   }, [slot]);
 

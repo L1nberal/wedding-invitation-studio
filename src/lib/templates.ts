@@ -305,7 +305,7 @@ export const TEMPLATES: Template[] = [
     name: "Hoa Hồng Phai",
     category: "Floral",
     description:
-      "Vườn hồng phai ôm trọn thiệp: bó hoa góc lớn, cánh hoa rơi, viền ren mềm và con dấu sáp hình trái tim — lãng mạn và nữ tính.",
+      "Vườn hồng phai ôm trọn thiệp: bó hoa góc lớn, cánh hoa rơi và con dấu sáp hình trái tim — lãng mạn và nữ tính.",
     colors: {
       primary: "#A65D57",
       secondary: "#C98A84",
@@ -314,9 +314,9 @@ export const TEMPLATES: Template[] = [
       text: "#4A322E",
     },
     layout: "floral",
-    decorations: ["flourish", "leaves", "corner-bouquet", "wax-seal", "filigree", "lace"],
+    decorations: ["flourish", "leaves", "corner-bouquet", "wax-seal", "filigree"],
     pattern: "petals",
-    frameStyle: "lace",
+    frameStyle: "single",
     scriptLine: "Save the Date",
     defaultContent: content(
       "Quốc Anh",
@@ -975,7 +975,7 @@ export function getDefaultDesign(template: Template): DesignSettings {
   return {
     themeColor: template.colors.accent,
     background: template.colors.background,
-    fontFamily: "cormorant",
+    fontFamily: "lora",
     headingFontFamily: "alex-brush",
     nameSize: DEFAULT_NAME_SIZE,
     textSize: DEFAULT_TEXT_SIZE,

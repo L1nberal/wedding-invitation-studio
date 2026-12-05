@@ -15,8 +15,6 @@ import {
   RotateCcw,
   Save,
   Share2,
-  Smartphone,
-  Monitor,
   Undo2,
   X,
 } from "lucide-react";
@@ -238,7 +236,6 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   const [justSavedDraft, setJustSavedDraft] = useState(false);
   const [draftError, setDraftError] = useState("");
   const [tab, setTab] = useState<Tab>("edit");
-  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const [photoError, setPhotoError] = useState<string>("");
   const [exporting, setExporting] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -749,6 +746,19 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
               })}
             </div>
           </fieldset>
+          {design.decorations.includes("wax-seal") && (
+            <Field label={ed.waxSealLabel}>
+              <Input
+                value={content.waxSealText ?? ""}
+                maxLength={8}
+                onChange={(e) => updateContent({ waxSealText: e.target.value.slice(0, 8) })}
+                placeholder={
+                  `${(content.groomName.trim()[0] ?? "").toUpperCase()}${(content.brideName.trim()[0] ?? "").toUpperCase()}` || "AB"
+                }
+              />
+              <p className="mt-1 text-xs text-ink-3">{ed.waxSealHint}</p>
+            </Field>
+          )}
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-ink">{ed.elementsLabel}</legend>
             <p className="mb-2 text-xs text-ink-3">{ed.elementsHint}</p>
@@ -785,40 +795,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
   const preview = (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex items-center gap-2" role="group" aria-label={ed.previewModeAria}>
-        <button
-          type="button"
-          onClick={() => setPreviewMode("desktop")}
-          aria-pressed={previewMode === "desktop"}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
-            previewMode === "desktop" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
-          )}
-        >
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> {ed.desktop}
-        </button>
-        <button
-          type="button"
-          onClick={() => setPreviewMode("mobile")}
-          aria-pressed={previewMode === "mobile"}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
-            previewMode === "mobile" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
-          )}
-        >
-          <Smartphone className="h-3.5 w-3.5" aria-hidden /> {ed.mobile}
-        </button>
-      </div>
-      {/* On desktop the card shrinks so its 3:4 height fits next to the sticky panel chrome. */}
-      <div
-        ref={previewRef}
-        className={cn(
-          "w-full",
-          previewMode === "mobile"
-            ? "max-w-[360px] lg:max-w-[min(360px,max(240px,calc((100vh_-_250px)*0.75)))]"
-            : "max-w-[520px] lg:max-w-[min(520px,max(240px,calc((100vh_-_250px)*0.75)))]",
-        )}
-      >
+      <div ref={previewRef} className="w-full max-w-[520px] lg:max-w-[min(520px,max(240px,calc((100vh_-_250px)*0.75)))]">
         <div data-invitation-card>
           <InvitationCard template={template} content={previewDraft.content} design={previewDraft.design} locale={locale} />
         </div>

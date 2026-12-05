@@ -508,15 +508,15 @@ function DongHo({ primary, secondary, accent }: TemplateColors) {
       {sparkles.map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="#ffffff" opacity="0.7" />
       ))}
-      <Mouse x={96} y={386} ink={primary} flag={secondary} />
-      <Mouse x={130} y={386} ink={primary} />
-      <g transform="translate(150 372)">
+      <Mouse x={85} y={386} ink={primary} flag={secondary} />
+      <Mouse x={119} y={386} ink={primary} />
+      <g transform="translate(139 372)">
         <line x1="0" y1="10" x2="28" y2="10" stroke={primary} strokeWidth="1.4" />
         <rect x="6" y="0" width="16" height="9" rx="2" fill={secondary} />
         <path d="M6 0 L14 -5 L22 0" fill={accent} />
       </g>
-      <Mouse x={196} y={386} ink={primary} />
-      <Mouse x={226} y={386} ink={primary} flag={accent} />
+      <Mouse x={185} y={386} ink={primary} />
+      <Mouse x={215} y={386} ink={primary} flag={accent} />
     </>
   );
 }

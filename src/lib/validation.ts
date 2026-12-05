@@ -23,6 +23,7 @@ export const invitationContentSchema = z.object({
   scriptLine: z.string().trim().max(120).optional(),
   cardTitle: z.string().trim().max(120).optional(),
   inviteLine: z.string().trim().max(240).optional(),
+  waxSealText: z.string().trim().max(8).optional(),
 });
 
 const fontFamilySchema = z.enum([
@@ -111,6 +112,7 @@ export const draftContentSchema = z.object({
   scriptLine: z.string().max(120).optional(),
   cardTitle: z.string().max(120).optional(),
   inviteLine: z.string().max(240).optional(),
+  waxSealText: z.string().max(8).optional(),
 });
 
 export const draftBodySchema = z.object({
