@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, HelpCircle, LayoutGrid, Loader2, LogOut, Menu, Sparkles, X } from "lucide-react";
+import { BookOpen, FolderHeart, HelpCircle, LayoutGrid, Loader2, LogOut, Menu, Sparkles, X } from "lucide-react";
 import { AuthButton, type AuthUserInfo } from "@/components/AuthButton";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLocale } from "@/lib/i18n/context";
@@ -128,40 +128,53 @@ export function HeaderNav({ user, configured }: HeaderNavProps) {
 
             <div className="border-t border-rule pt-3">
               {user ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-3 ring-1 ring-rule-soft">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    {user.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={user.avatarUrl}
-                        alt={user.name}
-                        className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-rule"
-                      />
-                    ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass font-display text-sm font-bold text-ink">
-                        {user.name.trim()[0]?.toUpperCase() ?? "?"}
-                      </span>
+                <>
+                  <Link
+                    href="/thiep-cua-toi"
+                    onClick={() => setOpenedPath(null)}
+                    className={cn(
+                      "mb-2 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
+                      pathname === "/thiep-cua-toi" ? "bg-wash font-semibold text-ink" : "text-ink hover:bg-wash/70",
                     )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-                      <p className="truncate text-xs text-ink-3">{user.email}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    disabled={signingOut}
-                    aria-busy={signingOut}
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-rule px-3 py-1.5 text-xs font-medium text-ink hover:bg-wash disabled:opacity-60"
                   >
-                    {signingOut ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                    ) : (
-                      <LogOut className="h-3.5 w-3.5" aria-hidden />
-                    )}
-                    {signingOut ? t.nav.signingOut : t.nav.signOut}
-                  </button>
-                </div>
+                    <FolderHeart className="h-4 w-4 text-accent" aria-hidden />
+                    {t.nav.myInvitations}
+                  </Link>
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-3 ring-1 ring-rule-soft">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {user.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={user.avatarUrl}
+                          alt={user.name}
+                          className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-rule"
+                        />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass font-display text-sm font-bold text-ink">
+                          {user.name.trim()[0]?.toUpperCase() ?? "?"}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                        <p className="truncate text-xs text-ink-3">{user.email}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      aria-busy={signingOut}
+                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-rule px-3 py-1.5 text-xs font-medium text-ink hover:bg-wash disabled:opacity-60"
+                    >
+                      {signingOut ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                      ) : (
+                        <LogOut className="h-3.5 w-3.5" aria-hidden />
+                      )}
+                      {signingOut ? t.nav.signingOut : t.nav.signOut}
+                    </button>
+                  </div>
+                </>
               ) : configured ? (
                 <Link
                   href="/dang-nhap"

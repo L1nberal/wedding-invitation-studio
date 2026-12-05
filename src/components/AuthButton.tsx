@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Loader2, LogOut } from "lucide-react";
+import { ChevronDown, FolderHeart, Loader2, LogOut } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
 import { signOut } from "@/lib/authApi";
 
@@ -51,7 +51,7 @@ function UserAvatar({ user, className }: { user: AuthUserInfo; className: string
   );
 }
 
-/** Header account control: avatar trigger with a dropdown holding the sign-out action. */
+/** Header account control: avatar trigger with a dropdown holding "my invitations" and sign-out. */
 function UserMenu({ user }: { user: AuthUserInfo }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -114,6 +114,15 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
             </div>
           </div>
           <div className="p-1.5">
+            <Link
+              href="/thiep-cua-toi"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-wash"
+            >
+              <FolderHeart className="h-4 w-4 text-accent" aria-hidden />
+              {t.nav.myInvitations}
+            </Link>
             <button
               type="button"
               role="menuitem"
