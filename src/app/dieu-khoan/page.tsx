@@ -34,8 +34,8 @@ export default async function TermsPage() {
           <h2 className="font-display text-xl font-bold">{t.terms.contactHeading}</h2>
           <p className="mt-2">
             {t.terms.contactPrefix}{" "}
-            <a href="mailto:hello@wedly.vn" className="font-medium text-accent hover:underline">
-              hello@wedly.vn
+            <a href="mailto:tranlinh1542k@gmail.com" className="font-medium text-accent hover:underline">
+              tranlinh1542k@gmail.com
             </a>
             .
           </p>

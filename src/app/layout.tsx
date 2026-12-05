@@ -270,7 +270,7 @@ export default async function RootLayout({
                   name: SITE_NAME,
                   url: SITE_URL,
                   logo: `${SITE_URL}/icon/512`,
-                  email: "hello@wedly.vn",
+                  email: "tranlinh1542k@gmail.com",
                 },
               ],
             }),

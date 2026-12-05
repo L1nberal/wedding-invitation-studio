@@ -41,7 +41,7 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-ink-2">
             <li><Link href={`${homeHref}#faq`} className="hover:text-ink">{t.footer.faq}</Link></li>
             <li><Link href={`${homeHref}#cach-hoat-dong`} className="hover:text-ink">{t.footer.howItWorks}</Link></li>
-            <li><a href="mailto:hello@wedly.vn" className="hover:text-ink">hello@wedly.vn</a></li>
+            <li><a href="mailto:tranlinh1542k@gmail.com" className="hover:text-ink">tranlinh1542k@gmail.com</a></li>
           </ul>
         </nav>
         <nav aria-label={t.footer.legal}>
