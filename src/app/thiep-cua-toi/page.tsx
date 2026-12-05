@@ -120,11 +120,11 @@ export default async function MyInvitationsPage() {
 
       {usingLocalFallback && (
         <p className="mt-6 border-l-2 border-accent pl-4 text-xs leading-relaxed text-ink-2">
-          {t.myInvitations.fallbackBeforeTable} <code className="font-semibold text-[#40362F]">invitations</code>{" "}
+          {t.myInvitations.fallbackBeforeTable} <code className="font-semibold text-ink">invitations</code>{" "}
           {t.myInvitations.fallbackAfterTable}{" "}
-          <code className="font-semibold text-[#40362F]">supabase/migrations/001_invitations.sql</code>{" "}
+          <code className="font-semibold text-ink">supabase/migrations/001_invitations.sql</code>{" "}
           {t.myInvitations.fallbackAnd}{" "}
-          <code className="font-semibold text-[#40362F]">002_invitations_user_id.sql</code>{" "}
+          <code className="font-semibold text-ink">002_invitations_user_id.sql</code>{" "}
           {t.myInvitations.fallbackAfterMigrations}
         </p>
       )}
@@ -135,7 +135,7 @@ export default async function MyInvitationsPage() {
           <p className="mt-2 text-sm text-ink-2">{t.myInvitations.emptyBody}</p>
           <Link
             href="/tao-thiep-cuoi"
-            className="mt-6 inline-block rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
+            className="mt-6 inline-block rounded-full bg-moss px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-moss-deep"
           >
             {t.myInvitations.createCta}
           </Link>

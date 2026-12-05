@@ -16,6 +16,8 @@ import {
   Yeseva_One,
   Trirong,
   Gentium_Book_Plus,
+  Manrope,
+  Alex_Brush,
 } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { AdSenseScript } from "@/components/ads/AdSlot";
@@ -23,18 +25,35 @@ import { Analytics } from "@/components/Analytics";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { getServerI18n } from "@/lib/i18n/server";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { siteKeywords } from "@/lib/seo";
 import "./globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["vietnamese", "latin"],
   variable: "--font-playfair",
   display: "swap",
+  preload: false,
 });
 
 const beVietnam = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-be-vietnam",
+  display: "swap",
+  preload: false,
+});
+
+const manrope = Manrope({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const alexBrush = Alex_Brush({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-alex-brush",
   display: "swap",
 });
 
@@ -51,7 +70,6 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-cormorant",
   display: "swap",
-  preload: false,
 });
 
 const lora = Lora({
@@ -151,16 +169,21 @@ const gentiumBookPlus = Gentium_Book_Plus({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF7F0",
+  themeColor: "#F6F1E7",
   width: "device-width",
   initialScale: 1,
 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getServerI18n();
-  const fullTitle = `${SITE_NAME} — ${t.common.siteTagline}`;
+  const fullTitle = `${t.common.seoTitle} | ${SITE_NAME}`;
   const ogLocale = locale === "en" ? "en_US" : "vi_VN";
   const altLocale = locale === "en" ? "vi_VN" : "en_US";
+  const verificationOther: Record<string, string> = {};
+  if (process.env.BING_SITE_VERIFICATION) verificationOther["msvalidate.01"] = process.env.BING_SITE_VERIFICATION;
+  if (process.env.COCCOC_SITE_VERIFICATION) verificationOther["coccoc-verification"] = process.env.COCCOC_SITE_VERIFICATION;
+  // AdSenseScript loads lazily, so the site-ownership check needs this tag in the initial HTML.
+  if (process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT) verificationOther["google-adsense-account"] = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -170,37 +193,16 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${SITE_NAME}`,
     },
     description: t.common.siteDescription,
-    keywords:
-      locale === "en"
-        ? [
-            "wedding invitation",
-            "wedding invite",
-            "wedding card",
-            "digital wedding invitation",
-            "online wedding invitation",
-            "wedding invitation maker",
-            "free wedding invitation templates",
-            "QR wedding invitation",
-            "Vietnamese wedding invitation",
-            "Wedly",
-          ]
-        : [
-            "thiệp cưới",
-            "thiệp mời",
-            "thiệp mời cưới",
-            "thiệp mời đám cưới",
-            "thiệp cưới online",
-            "thiệp cưới điện tử",
-            "mẫu thiệp cưới đẹp",
-            "thiệp cưới miễn phí",
-            "thiệp cưới mã QR",
-            "đám cưới",
-            "Wedly",
-          ],
+    keywords: siteKeywords(locale),
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
     category: "wedding",
+    formatDetection: { telephone: false, email: false, address: false },
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: verificationOther,
+    },
     robots: {
       index: true,
       follow: true,
@@ -217,7 +219,6 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: ogLocale,
       alternateLocale: [altLocale],
       siteName: SITE_NAME,
-      url: SITE_URL,
       title: fullTitle,
       description: t.common.siteDescription,
     },
@@ -237,7 +238,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <body
-        className={`${playfair.variable} ${beVietnam.variable} ${dancingScript.variable} ${cormorant.variable} ${lora.variable} ${prata.variable} ${greatVibes.variable} ${quicksand.variable} ${ebGaramond.variable} ${crimsonPro.variable} ${notoSerifDisplay.variable} ${spectral.variable} ${fraunces.variable} ${yesevaOne.variable} ${trirong.variable} ${gentiumBookPlus.variable} antialiased`}
+        className={`${playfair.variable} ${beVietnam.variable} ${dancingScript.variable} ${cormorant.variable} ${lora.variable} ${prata.variable} ${greatVibes.variable} ${quicksand.variable} ${ebGaramond.variable} ${crimsonPro.variable} ${notoSerifDisplay.variable} ${spectral.variable} ${fraunces.variable} ${yesevaOne.variable} ${trirong.variable} ${gentiumBookPlus.variable} ${manrope.variable} ${alexBrush.variable} antialiased`}
       >
         <LocaleProvider initialLocale={locale}>
           <AdSenseScript />
@@ -268,7 +269,7 @@ export default async function RootLayout({
                   "@type": "Organization",
                   name: SITE_NAME,
                   url: SITE_URL,
-                  logo: `${SITE_URL.replace(/\/+$/, "")}/apple-icon`,
+                  logo: `${SITE_URL}/icon/512`,
                   email: "hello@wedly.vn",
                 },
               ],

@@ -20,7 +20,7 @@ export function CountdownTimer({ targetIso }: { targetIso: string }) {
 
   if (parts.passed) {
     return (
-      <p className="text-center font-display text-xl italic text-[#40362F]">
+      <p className="text-center font-display text-xl italic text-ink">
         {t.publicInvitation.passedMessage}
       </p>
     );
@@ -38,12 +38,12 @@ export function CountdownTimer({ targetIso }: { targetIso: string }) {
       {cells.map((cell) => (
         <div
           key={cell.label}
-          className="flex min-w-16 flex-col items-center rounded-2xl border border-[#EDE4D3] bg-white px-3 py-3 shadow-sm"
+          className="flex min-w-16 flex-col items-center rounded-2xl border border-rule-soft bg-white px-3 py-3 shadow-sm"
         >
-          <span className="font-display text-2xl font-bold tabular-nums text-[#40362F] sm:text-3xl">
+          <span className="font-display text-2xl font-bold tabular-nums text-ink sm:text-3xl">
             {String(cell.value).padStart(2, "0")}
           </span>
-          <span className="text-xs text-[#8A7B6C]">{cell.label}</span>
+          <span className="text-xs text-ink-3">{cell.label}</span>
         </div>
       ))}
     </div>

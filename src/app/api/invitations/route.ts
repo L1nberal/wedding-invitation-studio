@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createInvitationSchema } from "@/lib/validation";
 import { generatePublicSlug } from "@/lib/utils";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { hasPublicInvitation, savePublicInvitation } from "@/lib/publicStore";
 import { getTemplateBySlug } from "@/lib/templates";
@@ -9,6 +9,19 @@ import { SITE_URL } from "@/lib/constants";
 import type { PublicInvitation } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
+  // Publishing requires an account. The authenticated server client reads
+  // the auth cookies, so RLS sees auth.uid() = this user on insert.
+  const authedSupabase = isSupabaseConfigured() ? await createServerClient() : null;
+  if (!authedSupabase) {
+    return NextResponse.json({ error: "Chưa cấu hình đăng nhập." }, { status: 503 });
+  }
+  const {
+    data: { user },
+  } = await authedSupabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Bạn cần đăng nhập để xuất bản thiệp." }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -32,23 +45,8 @@ export async function POST(req: NextRequest) {
 
   let slug = generatePublicSlug(content.groomName, content.brideName, content.date);
 
-  // Who is publishing? The authenticated server client reads the auth
-  // cookies, so RLS sees auth.uid() = this user. Guests get null and
-  // their invitation is stored with user_id NULL (see migration 002).
-  // The old code used only the anon client, so auth.uid() was always
-  // null and no invitation was ever linked to a user.
-  let userId: string | null = null;
-  let authedSupabase: Awaited<ReturnType<typeof createServerClient>> = null;
-  if (isSupabaseConfigured()) {
-    authedSupabase = await createServerClient();
-    if (authedSupabase) {
-      const {
-        data: { user },
-      } = await authedSupabase.auth.getUser();
-      userId = user?.id ?? null;
-    }
-  }
-  const supabase = userId && authedSupabase ? authedSupabase : getSupabase();
+  let userId: string | null = user.id;
+  const supabase = authedSupabase;
 
   let storedIn: "supabase" | "memory" = "memory";
 

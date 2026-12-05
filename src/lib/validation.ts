@@ -41,6 +41,7 @@ const fontFamilySchema = z.enum([
   "gentium-book-plus",
   "dancing",
   "great-vibes",
+  "alex-brush",
   "quicksand",
 ]);
 

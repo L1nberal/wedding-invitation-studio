@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { CardElement, DesignSettings, InvitationContent, StoredDesignSettings, Template, TemplatePattern } from "@/lib/types";
 import { DEFAULT_TEXT_SIZE, FONT_OPTIONS } from "@/lib/constants";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -133,7 +134,7 @@ function Filigree({ color, className }: { color: string; className?: string }) {
  * no per-template component. Ornament toggles come from `design.decorations`
  * (the editor's live state), so turning a decoration off really hides it.
  */
-export function InvitationCard({ template, content, design: storedDesign, locale = "vi", className, id }: InvitationCardProps) {
+export const InvitationCard = memo(function InvitationCard({ template, content, design: storedDesign, locale = "vi", className, id }: InvitationCardProps) {
   const { layout } = template;
   const cardText = getDictionary(locale).card;
   const design = normalizeDesign(storedDesign);
@@ -668,4 +669,4 @@ export function InvitationCard({ template, content, design: storedDesign, locale
       </div>
     </div>
   );
-}
+});

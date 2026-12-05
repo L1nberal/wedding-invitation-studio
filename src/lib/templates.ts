@@ -975,8 +975,8 @@ export function getDefaultDesign(template: Template): DesignSettings {
   return {
     themeColor: template.colors.accent,
     background: template.colors.background,
-    fontFamily: "serif",
-    headingFontFamily: "serif",
+    fontFamily: "cormorant",
+    headingFontFamily: "alex-brush",
     nameSize: DEFAULT_NAME_SIZE,
     textSize: DEFAULT_TEXT_SIZE,
     alignment: "center",

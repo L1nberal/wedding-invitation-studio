@@ -1,9 +1,22 @@
 import { ImageResponse } from "next/og";
+import { LogoSeal } from "@/components/LogoSeal";
 
-export const size = { width: 32, height: 32 };
-export const contentType = "image/png";
+// 32: browser tab. 48: Google search results want a multiple of 48px. 192/512: web app manifest.
+const SIZES = [32, 48, 192, 512];
 
-export default function Icon() {
+export function generateImageMetadata() {
+  return SIZES.map((px) => ({
+    id: String(px),
+    size: { width: px, height: px },
+    contentType: "image/png",
+  }));
+}
+
+export default async function Icon({ id }: { id: Promise<string | number> }) {
+  const px = Number(await id);
+  if (px < 192) return new ImageResponse(<LogoSeal size={px} />, { width: px, height: px });
+
+  // Large sizes double as maskable icons: the seal stays inside the 80% safe zone.
   return new ImageResponse(
     (
       <div
@@ -13,17 +26,12 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: "50%",
-          background: "#40362F",
-          color: "#D6BD91",
-          fontSize: 18,
-          fontWeight: 700,
-          fontFamily: "Georgia, serif",
+          background: "#F6F1E7",
         }}
       >
-        W
+        <LogoSeal size={Math.round(px * 0.74)} />
       </div>
     ),
-    { ...size },
+    { width: px, height: px },
   );
 }

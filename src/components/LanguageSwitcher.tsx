@@ -24,7 +24,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full border border-[#E5DCC8] bg-white p-0.5 text-xs font-semibold transition-opacity",
+        "inline-flex shrink-0 items-center rounded-full border border-rule bg-white p-0.5 text-xs font-semibold transition-opacity",
         isSwitching && "opacity-70",
         className,
       )}
@@ -47,8 +47,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             className={cn(
               "rounded-full px-2.5 py-1 uppercase transition-colors disabled:cursor-wait",
               active
-                ? "bg-[#40362F] text-[#FAF7F0]"
-                : "text-[#6B5B4E] hover:text-[#40362F]",
+                ? "bg-moss text-paper"
+                : "text-ink-2 hover:text-ink",
             )}
           >
             {code}

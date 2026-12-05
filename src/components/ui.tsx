@@ -10,13 +10,13 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   const styles: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#40362F] text-[#FAF7F0] hover:bg-[#2E2620] focus-visible:ring-[#D6BD91]",
+      "bg-moss text-paper hover:bg-moss-deep focus-visible:ring-brass",
     secondary:
-      "bg-[#D6BD91] text-[#40362F] hover:bg-[#C9AC7C] focus-visible:ring-[#40362F]",
+      "bg-brass text-ink hover:bg-brass-deep focus-visible:ring-moss",
     outline:
-      "border border-[#D6BD91] bg-transparent text-[#40362F] hover:bg-[#FAF7F0] focus-visible:ring-[#D6BD91]",
+      "border border-brass bg-transparent text-ink hover:bg-paper focus-visible:ring-brass",
     ghost:
-      "bg-transparent text-[#40362F] hover:bg-[#F1EAD9] focus-visible:ring-[#D6BD91]",
+      "bg-transparent text-ink hover:bg-wash focus-visible:ring-brass",
     danger:
       "bg-[#9B2C2C] text-white hover:bg-[#7F1D1D] focus-visible:ring-[#9B2C2C]",
   };
@@ -36,7 +36,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-xl border border-[#E5DCC8] bg-white px-3.5 py-2.5 text-sm text-[#40362F] placeholder:text-[#A89B8A] focus:border-[#D6BD91] focus:outline-none focus:ring-2 focus:ring-[#D6BD91]/40",
+        "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-4 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40",
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
     <textarea
       rows={3}
       className={cn(
-        "w-full rounded-xl border border-[#E5DCC8] bg-white px-3.5 py-2.5 text-sm text-[#40362F] placeholder:text-[#A89B8A] focus:border-[#D6BD91] focus:outline-none focus:ring-2 focus:ring-[#D6BD91]/40",
+        "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-4 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40",
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        "w-full rounded-xl border border-[#E5DCC8] bg-white px-3.5 py-2.5 text-sm text-[#40362F] focus:border-[#D6BD91] focus:outline-none focus:ring-2 focus:ring-[#D6BD91]/40",
+        "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40",
         className,
       )}
       {...props}
@@ -73,7 +73,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 
 export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-[#40362F]">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-ink">
       {children}
     </label>
   );
@@ -82,7 +82,7 @@ export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: st
 export function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <span className="mb-1.5 block text-sm font-medium text-[#40362F]">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
       {children}
       {error ? <p className="mt-1 text-xs text-[#9B2C2C]">{error}</p> : null}
     </div>
@@ -91,7 +91,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-2xl border border-[#EDE4D3] bg-white shadow-sm", className)}>
+    <div className={cn("rounded-2xl border border-rule-soft bg-white shadow-sm", className)}>
       {children}
     </div>
   );
@@ -101,7 +101,7 @@ export function Badge({ className, children }: { className?: string; children: R
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full bg-[#F1EAD9] px-2.5 py-0.5 text-xs font-medium text-[#6B5B3E]",
+        "inline-flex items-center rounded-full bg-wash px-2.5 py-0.5 text-xs font-medium text-ink-2",
         className,
       )}
     >

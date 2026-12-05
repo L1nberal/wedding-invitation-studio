@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InvitationEditor } from "@/components/editor/InvitationEditor";
 import { getServerI18n } from "@/lib/i18n/server";
+import { editorKeywords, socialMetadata } from "@/lib/seo";
 import { TEMPLATES, getTemplateBySlug } from "@/lib/templates";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { locale, t } = await getServerI18n();
+  const title = t.common.seoEditorTitle;
+  const description = t.common.seoEditorDescription;
   return {
-    title: t.editor.pageTitle,
-    description: t.common.siteDescription,
+    title,
+    description,
+    keywords: editorKeywords(locale),
     alternates: { canonical: "/tao-thiep-cuoi" },
+    ...socialMetadata(locale, { title: `${title} | Wedly`, description, path: "/tao-thiep-cuoi" }),
   };
 }
 

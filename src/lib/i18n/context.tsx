@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, localeForPath, type Locale } from "./types";
 import { getDictionary, type Dictionary } from "./dictionaries";
@@ -68,8 +68,13 @@ export function LocaleProvider({
     [locale, router],
   );
 
+  const value = useMemo(
+    () => ({ locale, isSwitching, setLocale, t: getDictionary(locale) }),
+    [locale, isSwitching, setLocale],
+  );
+
   return (
-    <LocaleContext.Provider value={{ locale, isSwitching, setLocale, t: getDictionary(locale) }}>
+    <LocaleContext.Provider value={value}>
       {children}
     </LocaleContext.Provider>
   );

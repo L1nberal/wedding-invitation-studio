@@ -52,8 +52,8 @@ describe("templates", () => {
     const design = getDefaultDesign(t);
     expect(design.background).toBe(t.colors.background);
     expect(design.themeColor).toBe(t.colors.accent);
-    expect(design.fontFamily).toBe("serif");
-    expect(design.headingFontFamily).toBe("serif");
+    expect(design.fontFamily).toBe("cormorant");
+    expect(design.headingFontFamily).toBe("alex-brush");
     expect(design.nameSize).toBe(36);
     expect(design.textSize).toBe(11);
     expect(design.hiddenElements).toEqual([]);

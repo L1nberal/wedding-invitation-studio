@@ -38,7 +38,7 @@ export default async function DangNhapPage({
       <p className="mt-4 leading-relaxed text-ink-2">{t.login.subtitle}</p>
 
       {errorMessage && (
-        <p className="mt-4 w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-sm text-red-800" role="alert">
+        <p className="mt-4 w-full border-y border-rule py-3 text-left text-sm text-[#9B2C2C]" role="alert">
           {errorMessage}
         </p>
       )}

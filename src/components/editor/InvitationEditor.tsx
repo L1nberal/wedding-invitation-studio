@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Copy,
@@ -125,9 +126,9 @@ function SizeInput({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium text-[#40362F]">{label}</label>
+        <label htmlFor={inputId} className="text-sm font-medium text-ink">{label}</label>
         {value !== defaultValue && (
-          <button type="button" onClick={() => onChange(defaultValue)} className="text-xs font-medium text-[#8A6D2B] hover:underline">
+          <button type="button" onClick={() => onChange(defaultValue)} className="text-xs font-medium text-accent hover:underline">
             {defaultLabel} ({defaultValue}px)
           </button>
         )}
@@ -141,7 +142,7 @@ function SizeInput({
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label={`${label} ${sliderSuffix}`}
-          className="h-2 flex-1 cursor-pointer accent-[#40362F]"
+          className="h-2 flex-1 cursor-pointer accent-moss"
         />
         <div className="relative w-20 shrink-0">
           <Input
@@ -156,10 +157,10 @@ function SizeInput({
             onBlur={() => setText(String(value))}
             className="pr-8 text-right"
           />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8A7B6C]">px</span>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-3">px</span>
         </div>
       </div>
-      <p className="mt-1 text-xs text-[#8A7B6C]">{rangeFrom} {min} {rangeTo} {max}px.</p>
+      <p className="mt-1 text-xs text-ink-3">{rangeFrom} {min} {rangeTo} {max}px.</p>
     </div>
   );
 }
@@ -177,8 +178,28 @@ function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
+/** The card shows the photo at ~120px and exports it at ~3x, so a larger original only bloats drafts. */
+const PHOTO_MAX_EDGE = 1200;
+
+async function downscalePhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D unavailable");
+  // JPEG has no alpha; without a fill, transparent pixels turn black.
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
 export function InvitationEditor({ template, initialDraft, isLoggedIn = false }: EditorProps) {
   const { locale, t } = useLocale();
+  const router = useRouter();
   const ed = t.editor;
   const timeLocale = locale === "en" ? "en-US" : "vi-VN";
   const [draft, setDraft] = useState<InvitationDraft>(() => {
@@ -209,29 +230,24 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
   const previewRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Snapshot of the draft as it was opened. Autosave skips it, so merely
-  // opening the editor does not create an empty draft.
-  const [pristineJson] = useState(() => JSON.stringify(draft));
+  // The draft as it was opened. Autosave skips it, so merely opening the
+  // editor does not create an empty draft. Every edit creates a new object,
+  // so a reference check is enough (and avoids serialising the photo).
+  const [pristineDraft] = useState(draft);
+  // The card re-renders at low priority so typing in the form stays responsive.
+  const previewDraft = useDeferredValue(draft);
 
-  // Logged-in users keep drafts in their account; guests keep them in this browser only.
-  const persistDraft = useCallback(
-    async (next: InvitationDraft) => {
-      if (isLoggedIn) {
-        await saveRemoteDraft(next);
+  // Autosave (debounced), only once the user has changed something. Only
+  // logged-in users save drafts; guests keep an unsaved working copy in this
+  // browser so their work survives the trip through sign-in.
+  useEffect(() => {
+    if (draft === pristineDraft) return;
+    const id = setTimeout(() => {
+      if (!isLoggedIn) {
+        saveDraft(draft);
         return;
       }
-      if (!saveDraft(next)) {
-        throw new Error(ed.localStorageError);
-      }
-    },
-    [isLoggedIn, ed.localStorageError],
-  );
-
-  // Autosave (debounced), only once the user has changed something.
-  useEffect(() => {
-    if (JSON.stringify(draft) === pristineJson) return;
-    const id = setTimeout(() => {
-      persistDraft(draft)
+      saveRemoteDraft(draft)
         .then(() => {
           setDraftError("");
           setSavedAt(new Date().toLocaleTimeString(timeLocale));
@@ -239,12 +255,22 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
         .catch((err: unknown) => setDraftError(errorMessage(err, ed.saveDraftFallbackError)));
     }, 800);
     return () => clearTimeout(id);
-  }, [draft, pristineJson, persistDraft, timeLocale, ed.saveDraftFallbackError]);
+  }, [draft, pristineDraft, isLoggedIn, timeLocale, ed.saveDraftFallbackError]);
+
+  // Saving and publishing need an account: keep the work locally, sign in, then come back to it.
+  const goToLogin = useCallback(() => {
+    saveDraft(draft);
+    router.push(`/dang-nhap?next=${encodeURIComponent(`/tao-thiep-cuoi/${draft.id}`)}`);
+  }, [draft, router]);
 
   const saveDraftNow = useCallback(async () => {
+    if (!isLoggedIn) {
+      goToLogin();
+      return;
+    }
     setSavingDraft(true);
     try {
-      await persistDraft({ ...draft, updatedAt: new Date().toISOString() });
+      await saveRemoteDraft({ ...draft, updatedAt: new Date().toISOString() });
       setDraftError("");
       setSavedAt(new Date().toLocaleTimeString(timeLocale));
       setJustSavedDraft(true);
@@ -254,7 +280,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     } finally {
       setSavingDraft(false);
     }
-  }, [draft, persistDraft, timeLocale, ed.saveDraftFallbackError]);
+  }, [draft, isLoggedIn, goToLogin, timeLocale, ed.saveDraftFallbackError]);
 
   const applyDraft = useCallback((next: InvitationDraft) => {
     setPast((p) => [...p.slice(-49), draft]);
@@ -333,11 +359,9 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
         setPhotoError(ed.photoTooLarge);
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        updateContent({ photoDataUrl: String(reader.result ?? "") });
-      };
-      reader.readAsDataURL(file);
+      downscalePhoto(file)
+        .then((photoDataUrl) => updateContent({ photoDataUrl }))
+        .catch(() => setPhotoError(ed.photoInvalidType));
     },
     [updateContent, ed.photoInvalidType, ed.photoTooLarge],
   );
@@ -361,6 +385,10 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
   const publish = useCallback(async () => {
     setPublishError("");
+    if (!isLoggedIn) {
+      goToLogin();
+      return;
+    }
     if (!validate()) {
       setTab("edit");
       return;
@@ -395,7 +423,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     } finally {
       setPublishing(false);
     }
-  }, [draft, validate, ed.publishErrorFallback, ed.networkError]);
+  }, [draft, isLoggedIn, goToLogin, validate, ed.publishErrorFallback, ed.networkError]);
 
   const copyUrl = useCallback(async () => {
     if (!publishedUrl) return;
@@ -421,7 +449,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     <div className="space-y-6">
       {/* Card header text */}
       <section aria-labelledby="sec-heading">
-        <h2 id="sec-heading" className="font-display text-lg font-bold text-[#40362F]">{ed.secHeading}</h2>
+        <h2 id="sec-heading" className="font-display text-lg font-bold text-ink">{ed.secHeading}</h2>
         <div className="mt-3 space-y-4">
           <Field label={ed.scriptLineLabel}>
             <Input
@@ -461,7 +489,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
       {/* Couple */}
       <section aria-labelledby="sec-couple">
-        <h2 id="sec-couple" className="font-display text-lg font-bold text-[#40362F]">{ed.secCouple}</h2>
+        <h2 id="sec-couple" className="font-display text-lg font-bold text-ink">{ed.secCouple}</h2>
         <div className="mt-3 space-y-4">
           <Field label={ed.groomName} error={errors.groomName}>
             <Input value={content.groomName} onChange={(e) => updateContent({ groomName: e.target.value })} placeholder={ed.groomPlaceholder} />
@@ -476,7 +504,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.photoDataUrl} alt={ed.uploadedPhotoAlt} className="h-16 w-16 rounded-xl object-cover" />
               ) : (
-                <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#F1EAD9] text-[#8A7B6C]">
+                <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-wash text-ink-3">
                   <ImagePlus className="h-6 w-6" aria-hidden />
                 </span>
               )}
@@ -500,14 +528,14 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
               />
             </div>
             {photoError && <p className="mt-1 text-xs text-[#9B2C2C]">{photoError}</p>}
-            <p className="mt-1 text-xs text-[#8A7B6C]">{ed.photoHint}</p>
+            <p className="mt-1 text-xs text-ink-3">{ed.photoHint}</p>
           </div>
         </div>
       </section>
 
       {/* Wedding info */}
       <section aria-labelledby="sec-wedding">
-        <h2 id="sec-wedding" className="font-display text-lg font-bold text-[#40362F]">{ed.secWedding}</h2>
+        <h2 id="sec-wedding" className="font-display text-lg font-bold text-ink">{ed.secWedding}</h2>
         <div className="mt-3 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Field label={ed.dateLabel} error={errors.date}>
@@ -537,7 +565,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
       {/* Family */}
       <section aria-labelledby="sec-family">
-        <h2 id="sec-family" className="font-display text-lg font-bold text-[#40362F]">{ed.secFamily}</h2>
+        <h2 id="sec-family" className="font-display text-lg font-bold text-ink">{ed.secFamily}</h2>
         <div className="mt-3 space-y-4">
           <Field label={ed.groomParents}>
             <Input value={content.groomParents} onChange={(e) => updateContent({ groomParents: e.target.value })} placeholder={ed.parentsPlaceholder} />
@@ -550,7 +578,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
 
       {/* Design */}
       <section aria-labelledby="sec-design">
-        <h2 id="sec-design" className="font-display text-lg font-bold text-[#40362F]">{ed.secDesign}</h2>
+        <h2 id="sec-design" className="font-display text-lg font-bold text-ink">{ed.secDesign}</h2>
         <div className="mt-3 space-y-4">
           <div>
             <Label>{ed.themeColor}</Label>
@@ -566,8 +594,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     aria-pressed={design.themeColor === c.value}
                     onClick={() => updateDesign({ themeColor: c.value })}
                     className={cn(
-                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-[#40362F]/20",
-                      design.themeColor === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
+                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-moss/20",
+                      design.themeColor === c.value ? "border-moss ring-2 ring-moss/20" : "border-white shadow",
                     )}
                     style={{ backgroundColor: c.value }}
                   />
@@ -589,8 +617,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     aria-pressed={design.background === c.value}
                     onClick={() => updateDesign({ background: c.value })}
                     className={cn(
-                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-[#40362F]/20",
-                      design.background === c.value ? "border-[#40362F] ring-2 ring-[#40362F]/20" : "border-white shadow",
+                      "h-9 w-9 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-moss/20",
+                      design.background === c.value ? "border-moss ring-2 ring-moss/20" : "border-white shadow",
                     )}
                     style={{ backgroundColor: c.value }}
                   />
@@ -615,12 +643,12 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                 </option>
               ))}
             </Select>
-            <div className="mt-2 rounded-xl bg-[#FAF7F0] px-3 py-2.5 text-center ring-1 ring-[#EDE4D3]" aria-hidden>
-              <p className="truncate text-lg text-[#40362F]" style={{ fontFamily: bodyFontFamily }}>
+            <div className="mt-2 rounded-xl bg-paper px-3 py-2.5 text-center ring-1 ring-rule-soft" aria-hidden>
+              <p className="truncate text-lg text-ink" style={{ fontFamily: bodyFontFamily }}>
                 <span style={{ fontFamily: headingFontFamily }}>{content.groomName || t.card.groomFallback}</span> &amp;{" "}
                 <span style={{ fontFamily: headingFontFamily }}>{content.brideName || t.card.brideFallback}</span>
               </p>
-              <p className="mt-0.5 truncate text-xs text-[#6B5B4E]" style={{ fontFamily: bodyFontFamily }}>
+              <p className="mt-0.5 truncate text-xs text-ink-2" style={{ fontFamily: bodyFontFamily }}>
                 {ed.fontPairPreviewSubtitle}
               </p>
             </div>
@@ -660,7 +688,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                   onClick={() => updateDesign({ alignment: a })}
                   className={cn(
                     "flex-1 rounded-xl border px-3 py-2 text-sm font-medium",
-                    design.alignment === a ? "border-[#40362F] bg-[#40362F] text-[#FAF7F0]" : "border-[#E5DCC8] bg-white text-[#40362F]",
+                    design.alignment === a ? "border-moss bg-moss text-paper" : "border-rule bg-white text-ink",
                   )}
                 >
                   {a === "left" ? ed.alignLeft : a === "center" ? ed.alignCenter : ed.alignRight}
@@ -669,7 +697,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             </div>
           </div>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-[#40362F]">{ed.decorationsLabel}</legend>
+            <legend className="mb-1.5 text-sm font-medium text-ink">{ed.decorationsLabel}</legend>
             <div className="flex flex-wrap gap-2">
               {ALL_DECORATIONS.map((d) => {
                 const active = design.decorations.includes(d);
@@ -687,7 +715,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     }
                     className={cn(
                       "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                      active ? "bg-[#D6BD91] text-[#40362F]" : "bg-white text-[#6B5B4E] ring-1 ring-[#E5DCC8]",
+                      active ? "bg-brass text-ink" : "bg-white text-ink-2 ring-1 ring-rule",
                     )}
                   >
                     {ed.decorations[d]}
@@ -697,8 +725,8 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-[#40362F]">{ed.elementsLabel}</legend>
-            <p className="mb-2 text-xs text-[#8A7B6C]">{ed.elementsHint}</p>
+            <legend className="mb-1.5 text-sm font-medium text-ink">{ed.elementsLabel}</legend>
+            <p className="mb-2 text-xs text-ink-3">{ed.elementsHint}</p>
             <div className="flex flex-wrap gap-2">
               {CARD_ELEMENT_OPTIONS.filter((el) => !el.appliesTo || el.appliesTo(template)).map((el) => {
                 const visible = !design.hiddenElements.includes(el.value);
@@ -716,7 +744,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                     }
                     className={cn(
                       "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                      visible ? "bg-[#D6BD91] text-[#40362F]" : "bg-white text-[#8A7B6C] line-through ring-1 ring-[#E5DCC8]",
+                      visible ? "bg-brass text-ink" : "bg-white text-ink-3 line-through ring-1 ring-rule",
                     )}
                   >
                     {ed.cardElements[el.value]}
@@ -739,7 +767,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
           aria-pressed={previewMode === "desktop"}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
-            previewMode === "desktop" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+            previewMode === "desktop" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
           )}
         >
           <Monitor className="h-3.5 w-3.5" aria-hidden /> {ed.desktop}
@@ -750,7 +778,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
           aria-pressed={previewMode === "mobile"}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
-            previewMode === "mobile" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+            previewMode === "mobile" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
           )}
         >
           <Smartphone className="h-3.5 w-3.5" aria-hidden /> {ed.mobile}
@@ -767,10 +795,10 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
         )}
       >
         <div data-invitation-card>
-          <InvitationCard template={template} content={content} design={design} locale={locale} />
+          <InvitationCard template={template} content={previewDraft.content} design={previewDraft.design} locale={locale} />
         </div>
       </div>
-      <p className="text-center text-xs text-[#8A7B6C]">{ed.livePreviewHint}</p>
+      <p className="text-center text-xs text-ink-3">{ed.livePreviewHint}</p>
     </div>
   );
 
@@ -779,12 +807,12 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#40362F] sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             {ed.pageTitle}
           </h1>
-          <p className="mt-1 text-sm text-[#6B5B4E]">
-            {ed.templateLabel} <span className="font-medium text-[#40362F]">{template.name}</span>
-            {savedAt ? <span className="text-[#8A7B6C]"> • {ed.autosavedAt} {savedAt}</span> : null}
+          <p className="mt-1 text-sm text-ink-2">
+            {ed.templateLabel} <span className="font-medium text-ink">{template.name}</span>
+            {savedAt ? <span className="text-ink-3"> • {ed.autosavedAt} {savedAt}</span> : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -811,7 +839,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
               </>
             ) : justSavedDraft ? (
               <>
-                <Check className="h-4 w-4 text-[#5C7A5E]" aria-hidden /> {ed.draftSaved}
+                <Check className="h-4 w-4 text-moss" aria-hidden /> {ed.draftSaved}
               </>
             ) : (
               <>
@@ -831,19 +859,19 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       </div>
 
       {(publishError || draftError) && (
-        <p className="mt-4 rounded-xl border border-[#E5B4B4] bg-[#FDF0F0] px-4 py-3 text-sm text-[#9B2C2C]" role="alert">
+        <p className="mt-4 border-y border-rule py-3 text-sm text-[#9B2C2C]" role="alert">
           {publishError || draftError}
         </p>
       )}
 
       {publishedUrl && (
-        <div className="mt-4 rounded-2xl border border-[#D6BD91] bg-white p-5 shadow-sm" role="status">
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#40362F]">
-            <Check className="h-5 w-5 text-[#7A8F7D]" aria-hidden /> {ed.publishedTitle}
+        <div className="mt-4 rounded-2xl border border-brass bg-white p-5 shadow-sm" role="status">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+            <Check className="h-5 w-5 text-moss" aria-hidden /> {ed.publishedTitle}
           </h2>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            <Link2 className="h-4 w-4 text-[#8A7B6C]" aria-hidden />
-            <a href={publishedUrl} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-[#8A6D2B] hover:underline">
+            <Link2 className="h-4 w-4 text-ink-3" aria-hidden />
+            <a href={publishedUrl} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-accent hover:underline">
               {publishedUrl}
             </a>
           </p>
@@ -857,18 +885,18 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
                 href={publishedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D6BD91] px-5 py-2.5 text-sm font-medium text-[#40362F] hover:bg-[#FAF7F0]"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-brass px-5 py-2.5 text-sm font-medium text-ink hover:bg-paper"
               >
                 <Eye className="h-4 w-4" aria-hidden /> {ed.viewPublic}
               </a>
-              <p className="max-w-xs text-xs text-[#8A7B6C]">{ed.publicHint}</p>
+              <p className="max-w-xs text-xs text-ink-3">{ed.publicHint}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Mobile tabs (sticky below header for quick edit/preview switching) */}
-      <div className="sticky top-16 z-30 -mx-4 mt-5 border-b border-[#EDE4D3] bg-[#FAF7F0]/95 px-4 py-2.5 backdrop-blur lg:hidden" role="tablist" aria-label={ed.tabSwitchAria}>
+      <div className="sticky top-16 z-30 -mx-4 mt-5 border-b border-rule-soft bg-paper px-4 py-2.5 lg:hidden" role="tablist" aria-label={ed.tabSwitchAria}>
         <div className="flex gap-2">
           <button
             type="button"
@@ -877,7 +905,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             onClick={() => setTab("edit")}
             className={cn(
               "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium transition-colors",
-              tab === "edit" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+              tab === "edit" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
             )}
           >
             <Pencil className="h-4 w-4" aria-hidden /> {ed.tabEdit}
@@ -889,7 +917,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
             onClick={() => setTab("preview")}
             className={cn(
               "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium transition-colors",
-              tab === "preview" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8]",
+              tab === "preview" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule",
             )}
           >
             <Eye className="h-4 w-4" aria-hidden /> {ed.tabPreview}
@@ -897,34 +925,32 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
         </div>
       </div>
 
-      {/* Desktop layout */}
-      <div className="mt-6 hidden gap-8 lg:grid lg:grid-cols-[380px_1fr]">
-        <div className="rounded-2xl border border-[#EDE4D3] bg-white p-6 shadow-sm">{controls}</div>
+      {/* Controls and preview render once: side by side on desktop, one tab at a time on mobile. */}
+      <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[380px_1fr] lg:gap-8">
+        <div className={cn("rounded-2xl border border-rule-soft bg-white p-5 shadow-sm lg:block lg:p-6", tab !== "edit" && "hidden")}>
+          {controls}
+        </div>
         {/* Stays in view while the long controls column scrolls; scrolls internally if the viewport is short. */}
-        <div className="sticky top-20 max-h-[calc(100vh-6rem)] self-start overflow-y-auto rounded-2xl border border-[#EDE4D3] bg-[#F1EAD9]/50 p-6">
+        <div
+          className={cn(
+            "rounded-2xl border border-rule-soft bg-wash/50 p-4 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:p-6",
+            tab !== "preview" && "hidden",
+          )}
+        >
           {preview}
         </div>
       </div>
 
-      {/* Mobile layout */}
-      <div className="mt-4 lg:hidden">
-        {tab === "edit" ? (
-          <div className="rounded-2xl border border-[#EDE4D3] bg-white p-5 shadow-sm">{controls}</div>
-        ) : (
-          <div className="rounded-2xl border border-[#EDE4D3] bg-[#F1EAD9]/50 p-4">{preview}</div>
-        )}
-      </div>
-
-      <p className="mt-6 text-center text-xs text-[#8A7B6C]">
+      <p className="mt-6 text-center text-xs text-ink-3">
         {ed.footerGuestHint}
         {isLoggedIn ? (
           <> {ed.footerLoggedInHint}</>
         ) : (
           <>
             {" "}
-            <a href="/dang-nhap" className="font-medium text-[#40362F] underline underline-offset-2">
+            <button type="button" onClick={goToLogin} className="font-medium text-ink underline underline-offset-2">
               {ed.footerSignInLink}
-            </a>{" "}
+            </button>{" "}
             {ed.footerSignInSuffix}
           </>
         )}

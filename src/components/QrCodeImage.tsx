@@ -23,7 +23,7 @@ export function QrCodeImage({ url, size = 180 }: { url: string; size?: number })
   if (!src) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-[#EDE4D3] bg-white text-xs text-[#8A7B6C]"
+        className="flex items-center justify-center rounded-xl border border-rule-soft bg-white text-xs text-ink-3"
         style={{ width: size, height: size }}
       >
         Đang tạo mã QR…
@@ -32,5 +32,5 @@ export function QrCodeImage({ url, size = 180 }: { url: string; size?: number })
   }
 
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={`Mã QR dẫn tới thiệp cưới ${url}`} width={size} height={size} className="rounded-xl border border-[#EDE4D3] bg-white p-2" />;
+  return <img src={src} alt={`Mã QR dẫn tới thiệp cưới ${url}`} width={size} height={size} className="rounded-xl border border-rule-soft bg-white p-2" />;
 }

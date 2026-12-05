@@ -78,6 +78,7 @@ export type FontFamily =
   | "gentium-book-plus"
   | "dancing"
   | "great-vibes"
+  | "alex-brush"
   | "quicksand";
 export type TextAlignment = "left" | "center" | "right";
 

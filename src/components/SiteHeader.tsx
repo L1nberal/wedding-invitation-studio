@@ -25,7 +25,7 @@ export async function SiteHeader() {
     : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#EDE4D3] bg-[#FAF7F0]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-rule-soft bg-paper">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <SiteLogo />
         <HeaderNav user={user} configured={configured} />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, FolderHeart, Loader2, LogOut } from "lucide-react";
+import { ChevronDown, Loader2, LogOut } from "lucide-react";
 import { useLocale } from "@/lib/i18n/context";
 import { signOut } from "@/lib/authApi";
 
@@ -40,10 +40,10 @@ function GoogleMark() {
 function UserAvatar({ user, className }: { user: AuthUserInfo; className: string }) {
   return user.avatarUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={user.avatarUrl} alt="" className={`${className} shrink-0 rounded-full object-cover ring-1 ring-[#E5DCC8]`} />
+    <img src={user.avatarUrl} alt="" className={`${className} shrink-0 rounded-full object-cover ring-1 ring-rule`} />
   ) : (
     <span
-      className={`${className} flex shrink-0 items-center justify-center rounded-full bg-[#D6BD91] font-display text-sm font-bold text-[#40362F]`}
+      className={`${className} flex shrink-0 items-center justify-center rounded-full bg-brass font-display text-sm font-bold text-ink`}
       aria-hidden
     >
       {user.name.trim()[0]?.toUpperCase() ?? "?"}
@@ -94,11 +94,11 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${t.nav.accountAria} ${user.name}`}
-        className="inline-flex items-center gap-2 rounded-full border border-[#E5DCC8] bg-white py-1 pl-1 pr-2.5 text-sm font-medium text-[#40362F] transition-colors hover:bg-[#F1EAD9]"
+        className="inline-flex items-center gap-2 rounded-full border border-rule bg-white py-1 pl-1 pr-2.5 text-sm font-medium text-ink transition-colors hover:bg-wash"
       >
         <UserAvatar user={user} className="h-8 w-8" />
         <span className="hidden max-w-28 truncate xl:inline">{user.name}</span>
-        <ChevronDown className={`h-4 w-4 text-[#8A7B6C] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown className={`h-4 w-4 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
 
       {open && (
@@ -109,32 +109,23 @@ function UserMenu({ user }: { user: AuthUserInfo }) {
           <div className="flex items-center gap-3 border-b border-rule px-4 py-3">
             <UserAvatar user={user} className="h-10 w-10" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#40362F]">{user.name}</p>
-              <p className="truncate text-xs text-[#8A7B6C]">{user.email}</p>
+              <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+              <p className="truncate text-xs text-ink-3">{user.email}</p>
             </div>
           </div>
           <div className="p-1.5">
-            <Link
-              href="/thiep-cua-toi"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm text-ink hover:bg-[#F1EAD9]"
-            >
-              <FolderHeart className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
-              {t.nav.myInvitations}
-            </Link>
             <button
               type="button"
               role="menuitem"
               onClick={handleSignOut}
               disabled={signingOut}
               aria-busy={signingOut}
-              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-[#F1EAD9] disabled:opacity-60"
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2.5 text-left text-sm text-ink hover:bg-wash disabled:opacity-60"
             >
               {signingOut ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#8A6D2B]" aria-hidden />
+                <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden />
               ) : (
-                <LogOut className="h-4 w-4 text-[#8A6D2B]" aria-hidden />
+                <LogOut className="h-4 w-4 text-accent" aria-hidden />
               )}
               {signingOut ? t.nav.signingOut : t.nav.signOut}
             </button>
@@ -152,7 +143,7 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
   if (!configured) {
     return (
       <span
-        className="ml-1.5 inline-flex shrink-0 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] px-4 py-2 text-sm font-medium text-[#8A7B6C] opacity-70"
+        className="ml-1.5 inline-flex shrink-0 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-full border border-rule px-4 py-2 text-sm font-medium text-ink-3 opacity-70"
         title={t.nav.googleNotConfiguredTitle}
       >
         <GoogleMark />
@@ -168,7 +159,7 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
     return (
       <Link
         href={href}
-        className="ml-1.5 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5DCC8] bg-white px-4 py-2 text-sm font-medium text-[#40362F] hover:bg-[#F1EAD9]"
+        className="ml-1.5 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-rule bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-wash"
       >
         <GoogleMark />
         {t.nav.signIn}
@@ -183,7 +174,7 @@ export function AuthButton({ user, configured, next = "/tao-thiep-cuoi", mode = 
       href={`/auth/login?next=${encodeURIComponent(next)}`}
       onClick={() => setBusy(true)}
       aria-disabled={busy}
-      className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border border-rule bg-white px-7 py-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne aria-disabled:pointer-events-none aria-disabled:opacity-60"
+      className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border border-rule bg-white px-7 py-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-brass aria-disabled:pointer-events-none aria-disabled:opacity-60"
     >
       <GoogleMark />
       {busy ? t.nav.redirecting : t.nav.signInWithGoogle}

@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/constants";
 import { getServerI18n } from "@/lib/i18n/server";
+import { galleryKeywords, socialMetadata } from "@/lib/seo";
 import { TEMPLATES } from "@/lib/templates";
 import { GalleryClient } from "./GalleryClient";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getServerI18n();
   const path = locale === "en" ? "/en/templates" : "/mau-thiep-cuoi";
+  const count = String(TEMPLATES.length);
+  const title = t.common.seoGalleryTitle.replace("{count}", count);
+  const description = t.common.seoGalleryDescription.replace("{count}", count);
   return {
-    title: t.gallery.title,
-    description: t.gallery.subtitle,
+    title,
+    description,
+    keywords: galleryKeywords(locale),
     alternates: {
       canonical: path,
       languages: { "vi-VN": "/mau-thiep-cuoi", en: "/en/templates", "x-default": "/mau-thiep-cuoi" },
     },
-    openGraph: {
-      title: `${t.gallery.title} | Wedly`,
-      description: t.gallery.subtitle,
-      url: `${SITE_URL}${path}`,
-    },
+    ...socialMetadata(locale, { title: `${title} | Wedly`, description, path }),
   };
 }
 

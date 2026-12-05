@@ -10,6 +10,7 @@ import { CountdownTimer } from "@/components/CountdownTimer";
 import { CopyUrlButton } from "@/components/CopyUrlButton";
 import { formatDate, googleMapsLink } from "@/lib/utils";
 import { SITE_URL } from "@/lib/constants";
+import { socialMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -34,17 +35,7 @@ export async function generateMetadata({
     // Personal details (names, date, venue) of guests must not appear in
     // search results. Shared links still work; only indexing is disabled.
     robots: { index: false, follow: false },
-    openGraph: {
-      title: `${baseTitle} | Wedly`,
-      description,
-      url: `${SITE_URL}/thiep-cuoi/${inv.slug}`,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${baseTitle} | Wedly`,
-      description,
-    },
+    ...socialMetadata(locale, { title: `${baseTitle} | Wedly`, description, path: `/thiep-cuoi/${inv.slug}`, ownImage: true }),
   };
 }
 
@@ -72,8 +63,8 @@ export default async function PublicInvitationPage({
       </div>
 
       <section className="mt-10 text-center" aria-label={t.publicInvitation.countdownAria}>
-        <p className="flex items-center justify-center gap-2 font-display text-xl font-bold text-[#40362F]">
-          <CalendarHeart className="h-5 w-5 text-[#B8860B]" aria-hidden />
+        <p className="flex items-center justify-center gap-2 font-display text-xl font-bold text-ink">
+          <CalendarHeart className="h-5 w-5 text-brass" aria-hidden />
           {t.publicInvitation.countdownHeading}
         </p>
         <div className="mt-4">
@@ -87,7 +78,7 @@ export default async function PublicInvitationPage({
             href={mapHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#40362F] px-5 py-2.5 text-sm font-medium text-[#FAF7F0] hover:bg-[#2E2620]"
+            className="inline-flex items-center gap-2 rounded-full bg-moss px-5 py-2.5 text-sm font-medium text-paper hover:bg-moss-deep"
           >
             <MapPin className="h-4 w-4" aria-hidden /> {t.publicInvitation.viewMap}
           </a>
@@ -95,13 +86,13 @@ export default async function PublicInvitationPage({
         <CopyUrlButton url={publicUrl} />
       </div>
 
-      <p className="mt-10 text-center text-sm text-[#8A7B6C]">
+      <p className="mt-10 text-center text-sm text-ink-3">
         {t.publicInvitation.madeWith}{" "}
-        <Link href="/" className="font-medium text-[#8A6D2B] hover:underline">
+        <Link href="/" className="font-medium text-accent hover:underline">
           Wedly
         </Link>{" "}
         —{" "}
-        <Link href="/tao-thiep-cuoi" className="font-medium text-[#8A6D2B] hover:underline">
+        <Link href="/tao-thiep-cuoi" className="font-medium text-accent hover:underline">
           {t.publicInvitation.createYours}
         </Link>
       </p>

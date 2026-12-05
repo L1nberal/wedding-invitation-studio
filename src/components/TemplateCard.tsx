@@ -18,7 +18,7 @@ export const TemplateCard = memo(function TemplateCard({
   return (
     <Link
       href={`/mau-thiep-cuoi/${template.slug}`}
-      className="group block rounded-2xl border border-rule bg-white p-3 transition-colors duration-150 [contain-intrinsic-size:auto_560px] [content-visibility:auto] hover:border-champagne focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+      className="group block rounded-2xl border border-rule bg-white p-3 transition-colors duration-150 [contain-intrinsic-size:auto_560px] [content-visibility:auto] hover:border-brass focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
       aria-label={`${t.gallery.viewTemplateAria} ${template.name}`}
     >
       {/* Outer radius 16px minus 12px padding: the preview nests at ~4–6px. */}

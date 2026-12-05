@@ -61,7 +61,7 @@ export function MyDraftsList({
       </h2>
       <p className="mt-2 text-sm text-ink-2">{t.myDrafts.subtitle}</p>
       {errorMessage && (
-        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <p className="mt-4 border-y border-rule py-3 text-sm text-[#9B2C2C]" role="alert">
           {errorMessage}
         </p>
       )}
@@ -83,7 +83,7 @@ export function MyDraftsList({
               <div className="flex items-center gap-5">
                 <Link
                   href={`/tao-thiep-cuoi/${d.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-moss px-4 py-2 text-sm font-medium text-paper transition-colors duration-150 hover:bg-moss-deep"
                 >
                   <Pencil className="h-4 w-4" aria-hidden /> {t.myDrafts.continueEditing}
                 </Link>

@@ -7,6 +7,7 @@ import { getServerI18n } from "@/lib/i18n/server";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
 import { TemplateCard } from "@/components/TemplateCard";
 import { SITE_URL } from "@/lib/constants";
+import { socialMetadata, templateKeywords } from "@/lib/seo";
 
 export function generateStaticParams() {
   return TEMPLATES.map((t) => ({ slug: t.slug }));
@@ -17,24 +18,21 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, { locale, t }] = await Promise.all([params, getServerI18n()]);
   const template = getTemplateBySlug(slug);
-  if (!template) return { title: "Template not found" };
+  if (!template) return { title: locale === "en" ? "Template not found" : "Không tìm thấy mẫu thiệp" };
+  const category = t.categories[template.category];
+  const title =
+    locale === "en"
+      ? `${template.name} – ${category} Wedding Invitation Template`
+      : `Mẫu thiệp cưới ${template.name} – ${category}`;
+  const path = `/mau-thiep-cuoi/${template.slug}`;
   return {
-    title: template.name,
+    title,
     description: template.description,
-    alternates: { canonical: `/mau-thiep-cuoi/${template.slug}` },
-    openGraph: {
-      title: `${template.name} | Wedly`,
-      description: template.description,
-      url: `${SITE_URL}/mau-thiep-cuoi/${template.slug}`,
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${template.name} | Wedly`,
-      description: template.description,
-    },
+    keywords: templateKeywords(locale, template.name, category),
+    alternates: { canonical: path },
+    ...socialMetadata(locale, { title: `${title} | Wedly`, description: template.description, path, type: "article", ownImage: true }),
   };
 }
 
@@ -91,7 +89,7 @@ export default async function TemplateDetailPage({
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               href={`/tao-thiep-cuoi?template=${template.slug}`}
-              className="rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
+              className="rounded-full bg-moss px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-150 hover:bg-moss-deep"
             >
               {t.templateDetail.useThisTemplate}
             </Link>
@@ -177,6 +175,9 @@ export default async function TemplateDetailPage({
                 description: template.description,
                 genre: template.category,
                 url: `${SITE_URL.replace(/\/+$/, "")}/mau-thiep-cuoi/${template.slug}`,
+                image: `${SITE_URL}/mau-thiep-cuoi/${template.slug}/opengraph-image`,
+                inLanguage: "vi-VN",
+                creator: { "@type": "Organization", name: "Wedly", url: SITE_URL },
                 isAccessibleForFree: true,
               },
             ],

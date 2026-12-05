@@ -1,8 +1,14 @@
 import type { CardElement, FontFamily, TemplateCategory } from "./types";
 
 export const SITE_NAME = "Wedly";
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedly.vercel.app";
+// Canonical links, sitemap and OG URLs all derive from this, so a wrong host splits the site's ranking.
+// Falls back to Vercel's production domain when NEXT_PUBLIC_SITE_URL is not set.
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://wedly-studio.vercel.app")
+).replace(/\/+$/, "");
 export const SITE_DESCRIPTION =
   "Tạo thiệp cưới đẹp theo phong cách của riêng bạn — thiết kế trực tuyến, chia sẻ bằng link và mã QR, không cần biết thiết kế.";
 
@@ -149,6 +155,13 @@ export const FONT_OPTIONS: ReadonlyArray<{
     label: "Great Vibes",
     tag: "Thư pháp lãng mạn",
     family: 'var(--font-great-vibes), "Great Vibes", cursive',
+    isScript: true,
+  },
+  {
+    value: "alex-brush",
+    label: "Alex Brush",
+    tag: "Nét cọ mềm mại",
+    family: 'var(--font-alex-brush), "Alex Brush", cursive',
     isScript: true,
   },
   {

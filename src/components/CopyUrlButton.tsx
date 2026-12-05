@@ -26,7 +26,7 @@ export function CopyUrlButton({ url, label }: { url: string; label?: string }) {
 
   return (
     <Button type="button" variant="outline" onClick={copy}>
-      {copied ? <Check className="h-4 w-4 text-[#7A8F7D]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+      {copied ? <Check className="h-4 w-4 text-moss" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
       {copied ? t.publicInvitation.copied : (label ?? t.publicInvitation.copyLink)}
     </Button>
   );

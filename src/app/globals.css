@@ -2,25 +2,32 @@
 
 @theme {
   --color-ivory: #faf7f0;
-  --color-champagne: #d6bd91;
   --color-rose: #d9a7a0;
   --color-sage: #a8b5a0;
   --color-cocoa: #40362f;
 
-  /* Stationery palette: one paper, one ink scale, one hairline, one accent.
-     Same values the app already used as raw hex, now named. */
-  --color-paper: #faf7f0;
-  --color-ink: #40362f;
-  --color-ink-2: #6b5b4e;
-  --color-ink-3: #8a7b6c;
-  --color-rule: #e5dcc8;
-  --color-accent: #8a6d2b;
+  /* Moss & cream: one paper, one ink scale, one hairline, moss for surfaces, brass for detail.
+     Site chrome only; template artwork keeps its own colors. */
+  --color-paper: #f6f1e7;
+  --color-wash: #ece7d8;
+  --color-ink: #1f2b25;
+  --color-ink-2: #4d5b53;
+  --color-ink-3: #6f7c74;
+  --color-ink-4: #a2aba4;
+  --color-rule: #dbd4c2;
+  --color-rule-soft: #e7e1d1;
+  --color-moss: #2f4a3a;
+  --color-moss-deep: #22382b;
+  --color-brass: #c9a86a;
+  --color-brass-deep: #b08d57;
+  /* brass darkened to stay readable as small text on paper */
+  --color-accent: #7a5e2f;
 }
 
 /* next/font defines --font-playfair etc. on <body>, not :root, so these must be inlined into the utilities. */
 @theme inline {
-  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-be-vietnam), "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-script: var(--font-dancing), "Dancing Script", cursive;
 }
 
@@ -38,14 +45,14 @@ html {
 }
 
 body {
-  background-color: #faf7f0;
-  color: #40362f;
-  font-family: var(--font-be-vietnam), "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
-  background-color: #d6bd91;
-  color: #40362f;
+  background-color: var(--color-moss);
+  color: var(--color-paper);
 }
 
 /* Subtle entrance animation for hero / section content */

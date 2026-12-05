@@ -53,7 +53,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
   return (
     <div className="mt-10">
       {error && (
-        <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <p className="mb-4 border-y border-rule py-3 text-sm text-[#9B2C2C]" role="alert">
           {error}
         </p>
       )}
@@ -76,7 +76,7 @@ export function MyInvitationsList({ invitations }: { invitations: MyInvitationRo
                 href={`/thiep-cuoi/${inv.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:border-brass"
               >
                 <Eye className="h-4 w-4" aria-hidden /> {t.myInvitations.viewCard}
               </Link>

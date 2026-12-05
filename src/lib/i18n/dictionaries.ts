@@ -4,6 +4,13 @@ import type { Locale } from "./types";
 const vi = {
   common: {
     siteTagline: "Tạo thiệp cưới đẹp theo phong cách của riêng bạn",
+    seoTitle: "Thiệp cưới online miễn phí – Tạo thiệp mời cưới đẹp",
+    seoGalleryTitle: "{count} mẫu thiệp cưới đẹp miễn phí",
+    seoGalleryDescription:
+      "Xem {count} mẫu thiệp cưới đẹp miễn phí: tối giản, hoa lá, sang trọng, truyền thống và bản sắc Việt. Chọn mẫu, điền thông tin rồi gửi khách bằng link hoặc mã QR.",
+    seoEditorTitle: "Tạo thiệp cưới online miễn phí",
+    seoEditorDescription:
+      "Tự làm thiệp cưới online miễn phí: chọn mẫu, điền tên cô dâu chú rể, ngày giờ, địa điểm, xem trước trực tiếp rồi xuất PNG hoặc chia sẻ bằng link và mã QR.",
     siteDescription:
       "Tạo thiệp cưới và thiệp mời đám cưới online miễn phí. Mẫu thiệp mời cưới đẹp, thiệp cưới điện tử chia sẻ bằng link và mã QR, không cần biết thiết kế.",
     loading: "Đang tải…",
@@ -42,7 +49,7 @@ const vi = {
     legal: "Pháp lý",
     terms: "Điều khoản sử dụng",
     privacy: "Chính sách bảo mật",
-    copyright: "© 2026 Wedly. Được làm với tình yêu tại Việt Nam.",
+    copyright: "© 2026 Wedly. Thiết kế và phát triển tại Việt Nam.",
   },
   categories: {
     Minimalist: "Tối giản",
@@ -56,23 +63,23 @@ const vi = {
   } satisfies Record<TemplateCategory, string>,
   home: {
     badge: "Studio thiệp cưới trực tuyến",
-    heroTitle: "Tạo thiệp cưới đẹp theo phong cách của riêng bạn",
+    heroTitle: "Thiệp cưới mang dấu ấn hai bạn",
     heroSubtitle:
-      "Chọn một mẫu thiệp tinh tế, điền thông tin ngày trọng đại và chia sẻ với người thân — chỉ trong vài phút, không cần biết thiết kế.",
+      "Chọn một trong {count} mẫu, điền tên, ngày giờ và địa điểm, rồi gửi khách bằng link và mã QR hoặc tải ảnh PNG về in.",
     heroPrimaryCta: "Tạo thiệp cưới ngay",
     heroSecondaryCta: "Khám phá mẫu thiệp",
-    heroFoot: "Miễn phí • Không cần đăng nhập • Xem trước trực tiếp",
+    heroFoot: "Miễn phí • Thiết kế thử không cần đăng nhập • Xem trước trực tiếp",
     heroCaptionPrefix: "Mẫu",
     heroCaptionSuffix: "— xem trước trực tiếp từ trình chỉnh sửa",
     featuredTitle: "Mẫu thiệp nổi bật",
-    featuredSubtitle: "Được các cặp đôi yêu thích nhất tuần này.",
+    featuredSubtitle: "Sáu mẫu Wedly chọn làm điểm khởi đầu.",
     viewAll: "Xem tất cả →",
     howItWorksTitle: "Cách hoạt động",
     howItWorksSubtitle: "Bốn bước đơn giản để có thiệp cưới của riêng bạn.",
     steps: [
       {
         title: "Chọn mẫu thiệp",
-        text: "Duyệt hơn 25 mẫu thiệp theo phong cách: tối giản, hoa lá, sang trọng, truyền thống Việt…",
+        text: "Duyệt {count} mẫu thiệp theo phong cách: tối giản, hoa lá, sang trọng, truyền thống Việt…",
       },
       {
         title: "Tùy chỉnh nội dung",
@@ -90,7 +97,7 @@ const vi = {
     seoHeading: "Thiệp cưới online và thiệp mời đám cưới",
     seoBody:
       "Wedly là công cụ làm thiệp cưới điện tử và thiệp mời cưới miễn phí. Bạn chọn mẫu thiệp mời đám cưới, điền tên cô dâu chú rể, ngày giờ và địa điểm, rồi gửi cho khách bằng link hoặc mã QR. Dùng được cho lễ cưới, lễ vu quy, tiệc cưới, và vẫn xuất được ảnh để in.",
-    featuresTitle: "Vì sao chọn Wedly?",
+    featuresTitle: "Có gì trong Wedly",
     features: [
       {
         title: "{count} mẫu thiệp độc đáo",
@@ -117,7 +124,7 @@ const vi = {
       },
       {
         q: "Tôi có cần tạo tài khoản để dùng Wedly không?",
-        a: "Không. Bạn có thể tạo thiệp ngay mà không cần đăng nhập. Đăng nhập Google để lưu bản nháp và quản lý thiệp trên nhiều thiết bị.",
+        a: "Bạn có thể thiết kế thử ngay mà không cần đăng nhập. Để lưu nháp và xuất bản link chia sẻ, bạn cần đăng nhập bằng Google — thiệp đang làm dở vẫn được giữ nguyên sau khi đăng nhập.",
       },
       {
         q: "Khách mời có cần đăng nhập để xem thiệp không?",
@@ -187,7 +194,7 @@ const vi = {
       "Xem trước trực tiếp khi chỉnh sửa",
       "Tải ảnh cưới của hai bạn lên thiệp",
       "Xuất PNG chất lượng cao để in hoặc chia sẻ",
-      "Chia sẻ bằng link riêng và mã QR, không cần đăng nhập",
+      "Chia sẻ bằng link riêng và mã QR — khách mời xem không cần đăng nhập",
     ],
     useThisTemplate: "Dùng mẫu này",
     browseOthers: "Xem mẫu khác",
@@ -297,15 +304,12 @@ const vi = {
     decorationsLabel: "Họa tiết trang trí",
     elementsLabel: "Thành phần trên thiệp",
     elementsHint: "Bấm để ẩn hoặc hiện lại từng phần. Phần bị gạch là đang ẩn.",
-    footerGuestHint:
-      "Bản nháp được lưu tự động trên trình duyệt này. Ấn “Xuất bản & chia sẻ” để tạo link công khai cho thiệp.",
+    footerGuestHint: "Ấn “Xuất bản & chia sẻ” để tạo link công khai cho thiệp.",
     footerLoggedInHint:
       "Thiệp xuất bản sẽ được lưu vào tài khoản của bạn — xem lại tại “Thiệp của tôi”.",
     footerSignInLink: "Đăng nhập",
-    footerSignInSuffix: "để lưu thiệp vào tài khoản và mở lại trên thiết bị khác.",
+    footerSignInSuffix: "để lưu nháp và xuất bản thiệp — thiệp bạn đang làm sẽ được giữ nguyên.",
     saveDraftFallbackError: "Không thể lưu nháp. Vui lòng thử lại.",
-    localStorageError:
-      "Không thể lưu nháp vào trình duyệt (bộ nhớ localStorage đã đầy hoặc bị chặn). Thử giảm dung lượng ảnh cưới.",
     publishErrorFallback: "Không thể xuất bản thiệp. Vui lòng thử lại.",
     networkError: "Không thể kết nối máy chủ. Vui lòng thử lại.",
     fontTags: {
@@ -323,6 +327,7 @@ const vi = {
       "gentium-book-plus": "Sách báo cổ điển",
       dancing: "Viết tay bay bổng",
       "great-vibes": "Thư pháp lãng mạn",
+      "alex-brush": "Nét cọ mềm mại",
       sans: "Hiện đại tối giản",
       quicksand: "Mềm mại trẻ trung",
     } satisfies Record<FontFamily, string>,
@@ -452,9 +457,9 @@ const vi = {
     enableGoogleStep3:
       "Supabase → Authentication → URL Configuration → Site URL là domain Vercel của bạn, thêm Redirect URLs cho localhost:3000 và domain đó.",
     enableGoogleFoot: "Không cần sửa code hay deploy lại sau bước này.",
-    noAccountTitle: "Không muốn đăng nhập? Không sao cả.",
+    noAccountTitle: "Chỉ muốn xem thử?",
     noAccountBody:
-      "Bạn vẫn xem được toàn bộ mẫu thiệp, dùng trình chỉnh sửa, xuất PNG và chia sẻ thiệp công khai mà không cần tài khoản. Bản nháp được lưu ngay trên trình duyệt của bạn.",
+      "Bạn vẫn xem được toàn bộ mẫu thiệp, dùng thử trình chỉnh sửa và xuất PNG mà không cần tài khoản. Lưu nháp và xuất bản link chia sẻ cần đăng nhập.",
     createNow: "Tạo thiệp cưới ngay →",
     browseTemplates: "Xem mẫu thiệp →",
     errProviderNotEnabled:
@@ -518,6 +523,13 @@ export type Dictionary = typeof vi;
 const en: Dictionary = {
   common: {
     siteTagline: "Design beautiful wedding invitations in your own style",
+    seoTitle: "Free Online Wedding Invitations – Wedding Invitation Maker",
+    seoGalleryTitle: "{count} Free Wedding Invitation Templates",
+    seoGalleryDescription:
+      "Browse {count} free wedding invitation templates: minimalist, floral, luxury, watercolor and Vietnamese heritage. Customize yours and share it by link or QR code.",
+    seoEditorTitle: "Create a Wedding Invitation Online, Free",
+    seoEditorDescription:
+      "Make your own wedding invitation online for free: pick a template, add names, date and venue, preview live, then export a PNG or share by link and QR code.",
     siteDescription:
       "Free online wedding invitation maker. Design a wedding invite or digital wedding card from free templates, then share it with a link and QR code.",
     loading: "Loading…",
@@ -556,7 +568,7 @@ const en: Dictionary = {
     legal: "Legal",
     terms: "Terms of Service",
     privacy: "Privacy Policy",
-    copyright: "© 2026 Wedly. Made with love in Vietnam.",
+    copyright: "© 2026 Wedly. Designed and built in Vietnam.",
   },
   categories: {
     Minimalist: "Minimalist",
@@ -570,23 +582,23 @@ const en: Dictionary = {
   },
   home: {
     badge: "Online Wedding Invitation Studio",
-    heroTitle: "Create beautiful wedding invitations in your own style",
+    heroTitle: "Invitations as personal as your wedding",
     heroSubtitle:
-      "Pick a refined template, fill in your wedding details, and share with loved ones — in minutes, no design skills needed.",
+      "Pick one of {count} templates, add your names, date and venue, then send it as a link and QR code or download a PNG to print.",
     heroPrimaryCta: "Create invitation now",
     heroSecondaryCta: "Explore templates",
-    heroFoot: "Free • No account required • Live preview",
+    heroFoot: "Free • Try the editor without an account • Live preview",
     heroCaptionPrefix: "Template",
     heroCaptionSuffix: "— live preview straight from the editor",
     featuredTitle: "Featured templates",
-    featuredSubtitle: "Most loved by couples this week.",
+    featuredSubtitle: "Six templates we picked as a starting point.",
     viewAll: "View all →",
     howItWorksTitle: "How it works",
     howItWorksSubtitle: "Four simple steps to craft your wedding invitation.",
     steps: [
       {
         title: "Choose a template",
-        text: "Browse 25+ templates across styles: minimalist, floral, luxury, traditional Vietnamese…",
+        text: "Browse {count} templates across styles: minimalist, floral, luxury, traditional Vietnamese…",
       },
       {
         title: "Customize details",
@@ -604,7 +616,7 @@ const en: Dictionary = {
     seoHeading: "Wedding invitations, wedding invites, and digital wedding cards",
     seoBody:
       "Wedly is a free wedding invitation maker for couples who want a digital wedding invitation or a printable wedding card. Pick a wedding invite template, add your names, date, and venue, then share a link or QR code guests can open on any phone. Use it for the ceremony, the reception, or a save-the-date.",
-    featuresTitle: "Why choose Wedly?",
+    featuresTitle: "What you get",
     features: [
       {
         title: "{count} unique templates",
@@ -631,7 +643,7 @@ const en: Dictionary = {
       },
       {
         q: "Do I need an account to use Wedly?",
-        a: "No. You can start designing right away without signing in. Sign in with Google to sync drafts and manage invitations across devices.",
+        a: "You can start designing right away without signing in. To save drafts and publish a shareable link, sign in with Google — the invitation you are working on is kept after you sign in.",
       },
       {
         q: "Do guests need to sign in to view the invitation?",
@@ -701,7 +713,7 @@ const en: Dictionary = {
       "Live preview as you edit",
       "Upload your own couple photo",
       "Export high-res PNG for print or sharing",
-      "Share via public link and QR code, no sign-in needed",
+      "Share via public link and QR code — guests need no sign-in to view",
     ],
     useThisTemplate: "Use this template",
     browseOthers: "Browse more templates",
@@ -811,15 +823,12 @@ const en: Dictionary = {
     decorationsLabel: "Decorative ornaments",
     elementsLabel: "Card elements",
     elementsHint: "Click to hide or show each part. Crossed-out items are hidden.",
-    footerGuestHint:
-      "Drafts are saved automatically in this browser. Click “Publish & share” to create a public link.",
+    footerGuestHint: "Click “Publish & share” to create a public link.",
     footerLoggedInHint:
       "Published invitations are saved to your account — view them anytime under “My invitations”.",
     footerSignInLink: "Sign in",
-    footerSignInSuffix: "to save invitations to your account and reopen them on any device.",
+    footerSignInSuffix: "to save drafts and publish — the invitation you are working on is kept.",
     saveDraftFallbackError: "Could not save draft. Please try again.",
-    localStorageError:
-      "Could not save draft to browser storage (localStorage is full or blocked). Try using a smaller photo.",
     publishErrorFallback: "Could not publish invitation. Please try again.",
     networkError: "Could not reach the server. Please try again.",
     fontTags: {
@@ -837,6 +846,7 @@ const en: Dictionary = {
       "gentium-book-plus": "Classic book serif",
       dancing: "Flowing script",
       "great-vibes": "Romantic calligraphy",
+      "alex-brush": "Soft brush script",
       sans: "Clean & modern",
       quicksand: "Soft & rounded",
     },
@@ -964,9 +974,9 @@ const en: Dictionary = {
     enableGoogleStep3:
       "Supabase → Authentication → URL Configuration → set Site URL to your domain and add localhost:3000 + your domain to Redirect URLs.",
     enableGoogleFoot: "No code changes or redeploy required afterwards.",
-    noAccountTitle: "Don't want to sign in? No problem.",
+    noAccountTitle: "Just looking around?",
     noAccountBody:
-      "You can browse every template, use the editor, export PNGs, and publish public links without an account. Drafts stay in your browser.",
+      "You can browse every template, try the editor, and export PNGs without an account. Saving drafts and publishing a shareable link require signing in.",
     createNow: "Create invitation now →",
     browseTemplates: "Browse templates →",
     errProviderNotEnabled:

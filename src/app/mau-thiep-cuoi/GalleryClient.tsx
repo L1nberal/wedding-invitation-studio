@@ -48,7 +48,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_GALLERY ?? ""} className="mb-6" />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A89B8A]" aria-hidden />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-4" aria-hidden />
           <Input
             type="search"
             placeholder={t.gallery.searchPlaceholder}
@@ -89,7 +89,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
           }}
           className={cn(
             "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-            category === "all" ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8] hover:bg-[#F1EAD9]",
+            category === "all" ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule hover:bg-wash",
           )}
           aria-pressed={category === "all"}
         >
@@ -105,7 +105,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
             }}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-              category === c ? "bg-[#40362F] text-[#FAF7F0]" : "bg-white text-[#40362F] ring-1 ring-[#E5DCC8] hover:bg-[#F1EAD9]",
+              category === c ? "bg-moss text-paper" : "bg-white text-ink ring-1 ring-rule hover:bg-wash",
             )}
             aria-pressed={category === c}
           >
@@ -114,7 +114,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
         ))}
       </div>
 
-      <p className="mt-6 text-sm text-[#8A7B6C]" aria-live="polite">
+      <p className="mt-6 text-sm text-ink-3" aria-live="polite">
         {results.length > 0
           ? `${t.gallery.foundCountPrefix} ${results.length} ${t.gallery.foundCountSuffix}`
           : t.gallery.emptyCount}
@@ -132,7 +132,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
               <button
                 type="button"
                 onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                className="rounded-full border border-rule bg-white px-7 py-3 text-sm font-medium text-ink transition-colors duration-150 hover:border-champagne"
+                className="rounded-full border border-rule bg-white px-7 py-3 text-sm font-medium text-ink transition-colors duration-150 hover:border-brass"
               >
                 {t.gallery.loadMore} ({remaining})
               </button>
@@ -149,7 +149,7 @@ export function GalleryClient({ initialQuery = "" }: { initialQuery?: string }) 
               setQuery("");
               setCategory("all");
             }}
-            className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
+            className="mt-6 rounded-full bg-moss px-6 py-3 text-sm font-medium text-paper transition-colors duration-150 hover:bg-moss-deep"
           >
             {t.gallery.clearFilters}
           </button>

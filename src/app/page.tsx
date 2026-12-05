@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TEMPLATES, getDefaultDesign } from "@/lib/templates";
-import { FONT_OPTIONS } from "@/lib/constants";
+import { FONT_OPTIONS, SITE_URL } from "@/lib/constants";
 import { getServerI18n } from "@/lib/i18n/server";
+import { socialMetadata } from "@/lib/seo";
 import { TemplateCard } from "@/components/TemplateCard";
 import { InvitationCard } from "@/components/invitation/InvitationCard";
 import { AdSlot } from "@/components/ads/AdSlot";
@@ -10,13 +11,16 @@ import { AdSlot } from "@/components/ads/AdSlot";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getServerI18n();
   const isEn = locale === "en";
+  const title = `${t.common.seoTitle} | Wedly`;
+  const path = isEn ? "/en" : "/";
   return {
-    title: { absolute: `Wedly — ${t.common.siteTagline}` },
+    title: { absolute: title },
     description: t.common.siteDescription,
     alternates: {
-      canonical: isEn ? "/en" : "/",
+      canonical: path,
       languages: { "vi-VN": "/", en: "/en", "x-default": "/" },
     },
+    ...socialMetadata(locale, { title, description: t.common.siteDescription, path }),
   };
 }
 
@@ -39,11 +43,11 @@ export default async function HomePage() {
           <h1 className="font-display text-[2.6rem] font-semibold leading-[1.08] tracking-[-0.01em] text-ink sm:text-6xl lg:text-[4.25rem]">
             {t.home.heroTitle}
           </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-2">{t.home.heroSubtitle}</p>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-2">{withCounts(t.home.heroSubtitle)}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               href="/tao-thiep-cuoi"
-              className="rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-150 hover:bg-[#2E2620]"
+              className="rounded-full bg-moss px-7 py-3.5 text-sm font-medium text-paper transition-colors duration-150 hover:bg-moss-deep"
             >
               {t.home.heroPrimaryCta}
             </Link>
@@ -124,10 +128,10 @@ export default async function HomePage() {
         </div>
         <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {t.home.steps.map((step, i) => (
-            <li key={step.title} className="border-t border-ink pt-5">
+            <li key={step.title} className="border-t border-moss pt-5">
               <span className="font-display text-3xl leading-none text-accent tabular-nums">{i + 1}</span>
               <h3 className="mt-4 font-display text-xl font-semibold text-ink">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">{step.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">{withCounts(step.text)}</p>
             </li>
           ))}
         </ol>
@@ -182,15 +186,15 @@ export default async function HomePage() {
       </section>
 
       {/* Closing call to action */}
-      <section className="bg-ink">
+      <section className="bg-moss">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6">
           <div>
             <h2 className="font-display text-3xl font-semibold text-paper sm:text-4xl">{t.home.ctaTitle}</h2>
-            <p className="mt-2 text-champagne">{t.home.ctaSubtitle}</p>
+            <p className="mt-2 text-brass">{t.home.ctaSubtitle}</p>
           </div>
           <Link
             href="/tao-thiep-cuoi"
-            className="shrink-0 rounded-full bg-champagne px-7 py-3.5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#C9AC7C]"
+            className="shrink-0 rounded-full bg-brass px-7 py-3.5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-brass-deep"
           >
             {t.home.ctaButton}
           </Link>
@@ -206,6 +210,9 @@ export default async function HomePage() {
               {
                 "@type": "WebApplication",
                 name: "Wedly",
+                url: `${SITE_URL}${locale === "en" ? "/en" : "/"}`,
+                inLanguage: locale === "en" ? "en-US" : "vi-VN",
+                image: `${SITE_URL}/opengraph-image`,
                 applicationCategory: "DesignApplication",
                 operatingSystem: "Any",
                 offers: { "@type": "Offer", price: "0", priceCurrency: "VND" },
