@@ -532,18 +532,19 @@ function GomLamFrame({ primary }: TemplateColors) {
 
 /** Woodcut frame with a red seal stamped in each corner of the inner line. */
 function DongHoFrame({ primary, secondary, accent }: TemplateColors) {
+  // Far enough inside the rounded frame that the corner arc does not cut the seal.
   const corners: CSSProperties[] = [
-    { left: "3.2cqw", top: "3.2cqw" },
-    { right: "3.2cqw", top: "3.2cqw" },
-    { left: "3.2cqw", bottom: "3.2cqw" },
-    { right: "3.2cqw", bottom: "3.2cqw" },
+    { left: "7cqw", top: "7cqw" },
+    { right: "7cqw", top: "7cqw" },
+    { left: "7cqw", bottom: "7cqw" },
+    { right: "7cqw", bottom: "7cqw" },
   ];
   return (
     <>
       <FrameLine inset={0} width={1} color={primary} />
       <FrameLine inset={2.3} width={0.4} color={secondary} />
       {corners.map((pos, i) => (
-        <svg key={i} viewBox="0 0 18 18" className="pointer-events-none absolute z-10 size-[6cqw]" style={pos} aria-hidden="true">
+        <svg key={i} viewBox="0 0 18 18" className="pointer-events-none absolute z-10 size-[5cqw]" style={pos} aria-hidden="true">
           <rect width="18" height="18" rx="2" fill={secondary} />
           <BlossomShape x={9} y={9} r={6} color={accent} center={primary} variant="round" />
         </svg>

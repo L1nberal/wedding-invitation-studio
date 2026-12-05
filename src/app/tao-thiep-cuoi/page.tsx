@@ -29,7 +29,10 @@ export default async function CreateInvitationPage({
     getCurrentUser(),
     getServerI18n(),
   ]);
-  const template = (templateSlug ? getTemplateBySlug(templateSlug) : undefined) ?? TEMPLATES[0];
+  const template =
+    (templateSlug ? getTemplateBySlug(templateSlug) : undefined) ??
+    getTemplateBySlug("hoa-hong-phai") ??
+    TEMPLATES[0];
 
   return (
     <div>
