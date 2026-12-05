@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type CSSProperties } from "react";
 import type { CardElement, DesignSettings, InvitationContent, StoredDesignSettings, Template, TemplatePattern } from "@/lib/types";
 import { DEFAULT_TEXT_SIZE, FONT_OPTIONS } from "@/lib/constants";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -11,8 +11,9 @@ import { Blossom, CornerBouquet, LeafSprig } from "./ornaments";
 const LEAF_GREEN = "#8A9A78";
 
 /** Fine paper grain as a standalone data-URI SVG (its filter id can't clash with other cards). */
-const PAPER_GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+export const PAPER_GRAIN_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";
+const PAPER_GRAIN = `url("${PAPER_GRAIN_SVG}")`;
 
 interface InvitationCardProps {
   template: Template;
@@ -218,7 +219,9 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
   const initials = `${(content.groomName.trim()[0] ?? "?").toUpperCase()}${(content.brideName.trim()[0] ?? "?").toUpperCase()}`;
   const activePattern: TemplatePattern = showDamask ? "damask" : show("pattern") ? pattern : "none";
   const patternBg = patternBackground(activePattern, colors.accent);
-  const frameRadius = isArch || isArchWindow ? "rounded-t-[10rem]" : isBoardingPass ? "rounded-xl" : "rounded-[2rem]";
+  // Exposed as CSS variables so scene frames can draw lines concentric with the card edge.
+  const radiusTop = isArch || isArchWindow ? "10rem" : isBoardingPass ? "0.75rem" : "2rem";
+  const radiusBottom = isArch || isArchWindow ? "0px" : radiusTop;
   const innerFrameRadius1 = isArch || isArchWindow ? "rounded-t-[9.25rem]" : isBoardingPass ? "rounded-md" : "rounded-[1.25rem]";
   const innerFrameRadius2 = isArch || isArchWindow ? "rounded-t-[8.85rem]" : isBoardingPass ? "rounded-[0.3rem]" : "rounded-[0.85rem]";
   const innerFrameRadius3 = isArch || isArchWindow ? "rounded-t-[8.35rem]" : isBoardingPass ? "rounded-[0.2rem]" : "rounded-[0.35rem]";
@@ -240,14 +243,22 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
       data-invitation-card
       className={cn(
         "@container relative flex w-full flex-col overflow-hidden shadow-xl ring-1 ring-black/5",
-        frameRadius,
         className,
       )}
-      style={{ backgroundColor: effectiveBg, color: textColor, fontFamily: bodyFont.family }}
+      style={
+        {
+          "--card-rt": radiusTop,
+          "--card-rb": radiusBottom,
+          borderRadius: "var(--card-rt) var(--card-rt) var(--card-rb) var(--card-rb)",
+          backgroundColor: effectiveBg,
+          color: textColor,
+          fontFamily: bodyFont.family,
+        } as CSSProperties
+      }
     >
       {show("texture") && (
         <>
-          <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: PAPER_GRAIN }} aria-hidden />
+          <div data-paper-grain className="pointer-events-none absolute inset-0" style={{ backgroundImage: PAPER_GRAIN }} aria-hidden />
           {/* Subtle stationery inner depth / warm vignette */}
           <div
             className="pointer-events-none absolute inset-0"
@@ -645,7 +656,7 @@ export const InvitationCard = memo(function InvitationCard({ template, content, 
           )}
           {content.notes && show("notes") && <p className="mt-[0.4cqw] italic leading-snug opacity-90">{content.notes}</p>}
           {showHearts && (
-            <div className="mt-[0.3cqw] text-[2.2cqw] tracking-[0.4em] opacity-65" style={{ color: colors.accent }} aria-hidden>
+            <div className="mt-[0.3cqw] whitespace-nowrap text-[2.2cqw] tracking-[0.4em] opacity-65" style={{ color: colors.accent }} aria-hidden>
               ♥ ♥ ♥
             </div>
           )}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { HeritageScene as SceneId, TemplateColors } from "@/lib/types";
 import { BlossomShape, LeafShape } from "./ornaments";
 
@@ -9,16 +9,36 @@ import { BlossomShape, LeafShape } from "./ornaments";
  * or as a faint watermark, so the invitation text above it stays legible.
  */
 export function HeritageScene({ scene, colors }: { scene: SceneId; colors: TemplateColors }) {
+  const frame = FRAMES[scene];
   return (
-    <svg
-      viewBox="0 0 300 400"
-      preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-      aria-hidden="true"
-    >
-      {SCENES[scene](colors)}
-    </svg>
+    <>
+      <svg
+        viewBox="0 0 300 400"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        aria-hidden="true"
+      >
+        {SCENES[scene](colors)}
+      </svg>
+      {frame?.(colors)}
+    </>
   );
+}
+
+/**
+ * A border line drawn in CSS rather than in the scene SVG: the card grows taller
+ * than 3:4 with long content, and the "slice" SVG then crops its sides, so an SVG
+ * frame never lines up with the card edge. Insets and widths are in cqw
+ * (1cqw = 3 units of the 300-wide canvas); radii follow the card's own corners.
+ */
+function FrameLine({ inset, width, color }: { inset: number; width: number; color: string }) {
+  const r = (edge: "--card-rt" | "--card-rb") => `max(0px, calc(var(${edge}) - ${inset}cqw))`;
+  const style: CSSProperties = {
+    inset: `${inset}cqw`,
+    border: `${width}cqw solid ${color}`,
+    borderRadius: `${r("--card-rt")} ${r("--card-rt")} ${r("--card-rb")} ${r("--card-rb")}`,
+  };
+  return <div className="pointer-events-none absolute z-10" style={style} aria-hidden />;
 }
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -148,8 +168,6 @@ function meander(x0: number, y: number, count: number): string {
 function GomLam({ primary, secondary }: TemplateColors) {
   return (
     <>
-      <rect x="7" y="7" width="286" height="386" rx="20" fill="none" stroke={primary} strokeWidth="2.6" />
-      <rect x="12.5" y="12.5" width="275" height="375" rx="16" fill="none" stroke={primary} strokeWidth="0.8" />
       <g fill="none" stroke={secondary} strokeWidth="1.2">
         <path d={meander(60, 16, 15)} />
         <path d={meander(60, 374, 15)} />
@@ -490,19 +508,6 @@ function DongHo({ primary, secondary, accent }: TemplateColors) {
       {sparkles.map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="#ffffff" opacity="0.7" />
       ))}
-      <rect x="6" y="6" width="288" height="388" rx="14" fill="none" stroke={primary} strokeWidth="3" />
-      <rect x="12" y="12" width="276" height="376" rx="10" fill="none" stroke={secondary} strokeWidth="1.2" />
-      {[
-        [14, 14],
-        [268, 14],
-        [14, 368],
-        [268, 368],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <rect x={x} y={y} width="18" height="18" rx="2" fill={secondary} />
-          <BlossomShape x={x + 9} y={y + 9} r={6} color={accent} center={primary} variant="round" />
-        </g>
-      ))}
       <Mouse x={96} y={386} ink={primary} flag={secondary} />
       <Mouse x={130} y={386} ink={primary} />
       <g transform="translate(150 372)">
@@ -515,6 +520,42 @@ function DongHo({ primary, secondary, accent }: TemplateColors) {
     </>
   );
 }
+
+function GomLamFrame({ primary }: TemplateColors) {
+  return (
+    <>
+      <FrameLine inset={0} width={0.9} color={primary} />
+      <FrameLine inset={2.15} width={0.27} color={primary} />
+    </>
+  );
+}
+
+/** Woodcut frame with a red seal stamped in each corner of the inner line. */
+function DongHoFrame({ primary, secondary, accent }: TemplateColors) {
+  const corners: CSSProperties[] = [
+    { left: "3.2cqw", top: "3.2cqw" },
+    { right: "3.2cqw", top: "3.2cqw" },
+    { left: "3.2cqw", bottom: "3.2cqw" },
+    { right: "3.2cqw", bottom: "3.2cqw" },
+  ];
+  return (
+    <>
+      <FrameLine inset={0} width={1} color={primary} />
+      <FrameLine inset={2.3} width={0.4} color={secondary} />
+      {corners.map((pos, i) => (
+        <svg key={i} viewBox="0 0 18 18" className="pointer-events-none absolute z-10 size-[6cqw]" style={pos} aria-hidden="true">
+          <rect width="18" height="18" rx="2" fill={secondary} />
+          <BlossomShape x={9} y={9} r={6} color={accent} center={primary} variant="round" />
+        </svg>
+      ))}
+    </>
+  );
+}
+
+const FRAMES: Partial<Record<SceneId, (c: TemplateColors) => ReactNode>> = {
+  "gom-lam": GomLamFrame,
+  "dong-ho": DongHoFrame,
+};
 
 const SCENES: Record<SceneId, (c: TemplateColors) => ReactNode> = {
   "dong-son": DongSon,

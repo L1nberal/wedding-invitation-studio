@@ -36,7 +36,7 @@ import { invitationContentSchema } from "@/lib/validation";
 import { loadDraftById, saveDraft } from "@/lib/drafts";
 import { saveRemoteDraft } from "@/lib/draftApi";
 import { useLocale } from "@/lib/i18n/context";
-import { InvitationCard } from "@/components/invitation/InvitationCard";
+import { InvitationCard, PAPER_GRAIN_SVG } from "@/components/invitation/InvitationCard";
 import { QrCodeImage } from "@/components/QrCodeImage";
 import { Button, Field, Input, Label, Select, Textarea } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -195,6 +195,24 @@ async function downscalePhoto(file: File): Promise<string> {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+/**
+ * html-to-image renders the card inside an SVG image; a background SVG nested in
+ * there loses its filter and paints its rect solid black. Drawing the grain tile
+ * on its own (where the filter does run) yields a PNG that survives the nesting.
+ */
+async function rasterizePaperGrain(): Promise<string> {
+  const img = new Image();
+  img.src = PAPER_GRAIN_SVG;
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D unavailable");
+  ctx.drawImage(img, 0, 0);
+  return canvas.toDataURL("image/png");
 }
 
 export function InvitationEditor({ template, initialDraft, isLoggedIn = false }: EditorProps) {
@@ -370,7 +388,13 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
     const node = previewRef.current?.querySelector<HTMLElement>("[data-invitation-card]");
     if (!node) return;
     setExporting(true);
+    const grains = Array.from(node.querySelectorAll<HTMLElement>("[data-paper-grain]"));
+    const grainBackgrounds = grains.map((el) => el.style.backgroundImage);
     try {
+      if (grains.length) {
+        const grainPng = await rasterizePaperGrain();
+        grains.forEach((el) => (el.style.backgroundImage = `url("${grainPng}")`));
+      }
       // The preview shrinks on short screens; keep the exported image at least 1080px wide.
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(node, { pixelRatio: Math.max(3, 1080 / (node.offsetWidth || 360)), cacheBust: true });
@@ -379,6 +403,7 @@ export function InvitationEditor({ template, initialDraft, isLoggedIn = false }:
       a.download = `thiep-cuoi-${draft.content.groomName || "chu-re"}-${draft.content.brideName || "co-dau"}.png`;
       a.click();
     } finally {
+      grains.forEach((el, i) => (el.style.backgroundImage = grainBackgrounds[i]));
       setExporting(false);
     }
   }, [draft.content]);
