@@ -469,7 +469,7 @@ const vi = {
   },
   terms: {
     title: "Điều khoản sử dụng",
-    updated: "Cập nhật lần cuối: tháng 11/2026",
+    updated: "Cập nhật lần cuối: 26/12/2026",
     sections: [
       {
         heading: "1. Dịch vụ",
@@ -477,43 +477,67 @@ const vi = {
       },
       {
         heading: "2. Nội dung của bạn",
-        body: "Bạn chịu trách nhiệm về nội dung, hình ảnh và thông tin đưa lên thiệp. Vui lòng không sử dụng hình ảnh hoặc nội dung vi phạm bản quyền, hoặc nội dung xúc phạm, lừa đảo.",
+        body: "Nội dung và hình ảnh bạn đưa lên vẫn là của bạn. Bạn cho phép Wedly lưu trữ và hiển thị chúng để cung cấp dịch vụ. Bạn chịu trách nhiệm về nội dung này, cần có quyền sử dụng hình ảnh, và cần được người khác đồng ý trước khi đưa thông tin hoặc hình ảnh của họ lên thiệp.",
       },
       {
-        heading: "3. Thiệp công khai",
-        body: "Khi bạn xuất bản thiệp, bất kỳ ai có đường link đều có thể xem thiệp. Hãy chỉ chia sẻ những thông tin bạn muốn công khai.",
+        heading: "3. Nội dung không được phép",
+        body: "Không đăng nội dung vi phạm pháp luật, xâm phạm bản quyền hoặc đời tư của người khác, xúc phạm, lừa đảo hoặc giả mạo. Chúng tôi có thể gỡ thiệp vi phạm.",
       },
       {
-        heading: "4. Giới hạn trách nhiệm",
-        body: "Dịch vụ được cung cấp “như hiện có”. Wedly không chịu trách nhiệm với thiệt hại phát sinh từ việc sử dụng dịch vụ ngoài khả năng kiểm soát hợp lý của chúng tôi.",
+        heading: "4. Thiệp công khai",
+        body: "Khi bạn xuất bản thiệp, bất kỳ ai có đường link đều có thể xem thiệp. Hãy chỉ đưa lên những thông tin bạn muốn công khai.",
+      },
+      {
+        heading: "5. Giới hạn trách nhiệm",
+        body: "Dịch vụ được cung cấp “như hiện có”. Trong phạm vi pháp luật cho phép, Wedly không chịu trách nhiệm với thiệt hại phát sinh ngoài khả năng kiểm soát hợp lý của chúng tôi. Điều khoản này không hạn chế các quyền mà pháp luật dành cho bạn.",
+      },
+      {
+        heading: "6. Thay đổi và luật áp dụng",
+        body: "Chúng tôi có thể cập nhật điều khoản này; ngày ở đầu trang cho biết lần thay đổi gần nhất. Điều khoản này áp dụng pháp luật Việt Nam.",
       },
     ],
-    contactHeading: "5. Liên hệ",
+    contactHeading: "7. Liên hệ",
     contactPrefix: "Mọi thắc mắc về điều khoản, vui lòng liên hệ",
   },
   privacy: {
     title: "Chính sách bảo mật",
-    updated: "Cập nhật lần cuối: tháng 11/2026",
+    updated: "Cập nhật lần cuối: 26/12/2026",
     sections: [
       {
         heading: "1. Dữ liệu chúng tôi thu thập",
-        body: "Khi bạn tạo thiệp, chúng tôi lưu trữ nội dung thiệp bạn nhập (tên, ngày cưới, địa điểm…) để hiển thị thiệp công khai mà bạn đã xuất bản. Nếu chưa đăng nhập, bản nháp chỉ lưu trên trình duyệt của bạn (localStorage); khi đã đăng nhập, bản nháp được lưu vào tài khoản của bạn.",
+        body: "Khi bạn đăng nhập bằng Google, chúng tôi nhận tên, địa chỉ email và ảnh đại diện của bạn. Khi bạn tạo thiệp, chúng tôi lưu nội dung và ảnh bạn đưa lên, gồm tên cô dâu, chú rể và cha mẹ, ngày giờ và địa điểm. Nếu chưa đăng nhập, bản nháp chỉ lưu trên trình duyệt của bạn. Hệ thống cũng xử lý thông tin kỹ thuật như địa chỉ IP và loại trình duyệt.",
       },
       {
-        heading: "2. Ảnh cưới",
-        body: "Ảnh bạn tải lên trong trình chỉnh sửa được lưu cùng bản nháp. Khi xuất bản thiệp, ảnh được lưu cùng nội dung thiệp để hiển thị trên trang công khai.",
+        heading: "2. Mục đích sử dụng",
+        body: "Chúng tôi dùng dữ liệu để đăng nhập cho bạn, lưu và hiển thị thiệp, bảo mật dịch vụ, thống kê lượt truy cập và hiển thị quảng cáo. Chúng tôi không bán dữ liệu của bạn.",
       },
       {
-        heading: "3. Chia sẻ dữ liệu",
-        body: "Chúng tôi không bán dữ liệu của bạn. Thiệp đã xuất bản là công khai theo lựa chọn của bạn — bất kỳ ai có đường link đều xem được.",
+        heading: "3. Thiệp công khai",
+        body: "Thiệp đã xuất bản, gồm cả ảnh, là công khai với bất kỳ ai có đường link.",
       },
       {
-        heading: "4. Quảng cáo và phân tích",
-        body: "Chúng tôi dùng Google Analytics để thống kê lượt truy cập ẩn danh (trang được xem, thiết bị, khu vực) nhằm cải thiện dịch vụ. Trang chủ và thư viện mẫu có thể hiển thị quảng cáo Google AdSense sau khi được Google phê duyệt. Google có thể sử dụng cookie để đo lường và hiển thị quảng cáo phù hợp; bạn có thể quản lý tùy chọn trong cài đặt tài khoản Google của mình.",
+        heading: "4. Cookie, thống kê và quảng cáo",
+        body: "Wedly dùng cookie cần thiết để giữ đăng nhập và ghi nhớ ngôn ngữ. Chúng tôi dùng Google Analytics để thống kê trang được xem, thiết bị và khu vực gần đúng; Google nhận địa chỉ và tiêu đề trang bạn mở, trong đó trang thiệp có tên cô dâu và chú rể. Trang web cũng dùng Google AdSense. Google và đối tác có thể dùng cookie để đo lường và hiển thị quảng cáo dựa trên các lần truy cập của bạn vào trang này và các trang khác. Bạn có thể tắt quảng cáo cá nhân hóa tại adssettings.google.com hoặc chặn cookie trong trình duyệt.",
+      },
+      {
+        heading: "5. Bên xử lý dữ liệu",
+        body: "Chúng tôi dùng Supabase (đăng nhập, cơ sở dữ liệu), Vercel (vận hành trang web) và Google (đăng nhập, thống kê, quảng cáo). Dữ liệu có thể được lưu và xử lý trên máy chủ ở ngoài Việt Nam.",
+      },
+      {
+        heading: "6. Lưu giữ và xóa dữ liệu",
+        body: "Chúng tôi giữ dữ liệu cho đến khi bạn xóa hoặc yêu cầu xóa. Bạn có thể tự xóa bản nháp và thiệp đã xuất bản trong mục Thiệp của tôi.",
+      },
+      {
+        heading: "7. Quyền của bạn",
+        body: "Bạn có quyền xem, chỉnh sửa, nhận bản sao, xóa, hạn chế hoặc phản đối việc xử lý dữ liệu của mình, rút lại sự đồng ý và khiếu nại theo quy định pháp luật. Người có thông tin trên thiệp do người khác tạo cũng có thể yêu cầu gỡ.",
+      },
+      {
+        heading: "8. Trẻ em và thay đổi chính sách",
+        body: "Chỉ đưa thông tin hoặc hình ảnh của trẻ em lên thiệp khi có sự đồng ý của cha mẹ hoặc người giám hộ, và của chính trẻ nếu trẻ từ đủ 7 tuổi. Chúng tôi có thể cập nhật chính sách này; ngày ở đầu trang cho biết lần thay đổi gần nhất.",
       },
     ],
-    contactHeading: "5. Liên hệ",
-    contactPrefix: "Để yêu cầu xóa thiệp đã xuất bản hoặc thắc mắc về dữ liệu, liên hệ",
+    contactHeading: "9. Liên hệ",
+    contactPrefix: "Để thực hiện các quyền trên, yêu cầu gỡ thiệp hoặc hỏi về dữ liệu, liên hệ",
   },
 };
 
@@ -985,7 +1009,7 @@ const en: Dictionary = {
   },
   terms: {
     title: "Terms of Service",
-    updated: "Last updated: November 2026",
+    updated: "Last updated: December 26, 2026",
     sections: [
       {
         heading: "1. Service",
@@ -993,43 +1017,67 @@ const en: Dictionary = {
       },
       {
         heading: "2. Your Content",
-        body: "You are responsible for the text, photos, and details you place on your invitations. Please do not upload copyrighted, offensive, or misleading content.",
+        body: "The text and photos you add stay yours. You allow Wedly to store and display them to provide the service. You are responsible for this content, must have the right to use the photos, and need other people's consent before you add their details or photos to an invitation.",
       },
       {
-        heading: "3. Public Invitations",
+        heading: "3. Content That Is Not Allowed",
+        body: "Do not post content that breaks the law, infringes copyright or other people's privacy, or is offensive, fraudulent or impersonates someone. We may remove such invitations.",
+      },
+      {
+        heading: "4. Public Invitations",
         body: "When you publish an invitation, anyone with the link can view it. Only include information you are comfortable sharing publicly.",
       },
       {
-        heading: "4. Limitation of Liability",
-        body: "The service is provided “as is”. Wedly is not liable for damages arising from use of the service beyond our reasonable control.",
+        heading: "5. Limitation of Liability",
+        body: "The service is provided “as is”. As far as the law allows, Wedly is not liable for damages arising from causes beyond our reasonable control. These terms do not limit rights that the law gives you.",
+      },
+      {
+        heading: "6. Changes and Governing Law",
+        body: "We may update these terms; the date at the top of the page shows when they last changed. These terms are governed by the laws of Vietnam.",
       },
     ],
-    contactHeading: "5. Contact",
+    contactHeading: "7. Contact",
     contactPrefix: "Questions about these terms? Contact us at",
   },
   privacy: {
     title: "Privacy Policy",
-    updated: "Last updated: November 2026",
+    updated: "Last updated: December 26, 2026",
     sections: [
       {
         heading: "1. Data We Collect",
-        body: "When you publish an invitation, we store the details you entered (names, wedding date, venue…) so your public link works. Guest drafts stay in your browser (localStorage); signed-in users' drafts are stored in their account.",
+        body: "When you sign in with Google, we receive your name, email address and profile picture. When you create an invitation, we store the text and photo you add, including the names of the couple and their parents, the date, time and venue. If you are not signed in, drafts stay only in your browser. Our systems also handle technical details such as your IP address and browser type.",
       },
       {
-        heading: "2. Wedding Photos",
-        body: "Photos uploaded in the editor are saved with your draft. When you publish, the photo is stored with your invitation to display on the public page.",
+        heading: "2. How We Use It",
+        body: "We use this data to sign you in, save and display invitations, secure the service, measure traffic and show ads. We do not sell your data.",
       },
       {
-        heading: "3. Data Sharing",
-        body: "We do not sell your data. Published invitations are public by your choice — anyone with the link can view them.",
+        heading: "3. Public Invitations",
+        body: "A published invitation, including its photo, is public to anyone with the link.",
       },
       {
-        heading: "4. Advertising and analytics",
-        body: "We use Google Analytics to measure anonymous traffic (pages viewed, device, region) so we can improve the service. The home page and template gallery may display Google AdSense ads once approved. Google may use cookies to measure and serve relevant ads; you can manage preferences in your Google account settings.",
+        heading: "4. Cookies, Analytics and Advertising",
+        body: "Wedly uses necessary cookies to keep you signed in and remember your language. We use Google Analytics to measure pages viewed, devices and approximate region; Google receives the address and title of the pages you open, and invitation pages contain the couple's names. The website also uses Google AdSense. Google and its partners may use cookies to measure and show ads based on your visits to this and other websites. You can turn off personalized ads at adssettings.google.com or block cookies in your browser.",
+      },
+      {
+        heading: "5. Service Providers",
+        body: "We use Supabase (sign-in, database), Vercel (website hosting) and Google (sign-in, analytics, ads). Data may be stored and processed on servers outside Vietnam.",
+      },
+      {
+        heading: "6. Keeping and Deleting Data",
+        body: "We keep data until you delete it or ask us to. You can delete drafts and published invitations yourself under My invitations.",
+      },
+      {
+        heading: "7. Your Rights",
+        body: "You have the right to view, correct, receive a copy of, delete, restrict or object to the processing of your data, to withdraw consent, and to complain as the law provides. People whose information appears on an invitation made by someone else can also ask for its removal.",
+      },
+      {
+        heading: "8. Children and Policy Changes",
+        body: "Only add a child's information or photo to an invitation with the consent of a parent or guardian, and of the child if aged 7 or older. We may update this policy; the date at the top of the page shows when it last changed.",
       },
     ],
-    contactHeading: "5. Contact",
-    contactPrefix: "To request deletion of a published invitation or ask about your data, contact",
+    contactHeading: "9. Contact",
+    contactPrefix: "To use these rights, ask for an invitation to be removed or ask about your data, contact",
   },
 };
 
